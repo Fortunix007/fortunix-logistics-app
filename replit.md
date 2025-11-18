@@ -108,30 +108,75 @@ Professional delivery management platform for Fortunix Logistics, a Nigerian dis
 5. Protected routes check authentication status
 6. Riders redirected to `/rider-dashboard`, others to `/dashboard`
 
-## API Endpoints (To Be Implemented)
+## Security Implementation
+
+### Password Protection
+- All user passwords hashed with bcrypt (salt rounds: 10)
+- `UserPublic` type prevents password field exposure to client-side
+- JWT tokens stored in localStorage with automatic inclusion in API requests
+
+### Role-Based Authorization Matrix
+
+| Endpoint | Admin | Ops Manager | Rider | Middleware |
+|----------|-------|-------------|-------|------------|
+| POST /api/auth/login | ✓ | ✓ | ✓ | Public |
+| GET /api/dashboard/stats | ✓ | ✓ | ✗ | requireRole("admin", "ops_manager") |
+| GET /api/orders | ✓ | ✓ | ✗ | requireRole("admin", "ops_manager") |
+| POST /api/orders | ✓ | ✓ | ✗ | requireRole("admin", "ops_manager") |
+| PATCH /api/orders/:id | ✓ all fields | ✓ all fields | ✓ own/status only | requireRole + 5-layer validation |
+| GET /api/orders/my-deliveries | ✗ | ✗ | ✓ | requireRole("rider") |
+| GET /api/riders | ✓ | ✓ | ✗ | requireRole("admin", "ops_manager") |
+| PATCH /api/riders/:id | ✓ | ✓ | ✗ | requireRole("admin", "ops_manager") |
+| GET /api/activity | ✓ | ✓ | ✗ | requireRole("admin", "ops_manager") |
+| GET /api/settings | ✓ | ✓ | ✗ | requireRole("admin", "ops_manager") |
+| PATCH /api/settings | ✓ | ✗ | ✗ | requireRole("admin") |
+
+### Rider Order Update Security (5-Layer Validation)
+When riders update orders via PATCH /api/orders/:id, the system enforces:
+
+1. **Ownership Verification**: Rider must be assigned to the order
+2. **Key Whitelist**: Only "status" field allowed (rejects all other fields)
+3. **Required Field**: Status field must be present
+4. **Type Validation**: Status must be a string (not object/array)
+5. **Non-Empty Validation**: Status cannot be empty or whitespace-only
+
+This multi-layer defense prevents:
+- Riders from updating orders not assigned to them
+- Privilege escalation via extra fields (riderId, deliveryFee, etc.)
+- Empty or malformed payloads
+- Type confusion attacks
+
+### Frontend Route Guards
+- Login page accessible to all (redirects if already authenticated)
+- `/dashboard`, `/orders`, `/activity` - Admin and Operations Manager only
+- `/settings` - Admin only
+- `/rider-dashboard` - Riders only
+- Unauthorized access attempts redirect to appropriate landing page
+
+## API Endpoints
 
 ### Authentication
-- `POST /api/auth/login` - User login
+- `POST /api/auth/login` - User login (public)
 
 ### Orders
-- `GET /api/orders` - List all orders
-- `GET /api/orders/my-deliveries` - Rider's assigned orders
-- `POST /api/orders` - Create new order
-- `PATCH /api/orders/:id` - Update order status/rider
+- `GET /api/orders` - List all orders (admin, ops_manager)
+- `GET /api/orders/my-deliveries` - Rider's assigned orders (rider only)
+- `POST /api/orders` - Create new order (admin, ops_manager)
+- `PATCH /api/orders/:id` - Update order (role-dependent access)
 
 ### Riders
-- `GET /api/riders` - List all riders
-- `PATCH /api/riders/:id` - Update rider status
+- `GET /api/riders` - List all riders (admin, ops_manager)
+- `PATCH /api/riders/:id` - Update rider status (admin, ops_manager)
 
 ### Dashboard
-- `GET /api/dashboard/stats` - Dashboard statistics
+- `GET /api/dashboard/stats` - Dashboard statistics (admin, ops_manager)
 
 ### Activity
-- `GET /api/activity` - Activity log entries
+- `GET /api/activity` - Activity log entries (admin, ops_manager)
 
 ### Settings
-- `GET /api/settings` - Company settings
-- `PATCH /api/settings` - Update settings
+- `GET /api/settings` - Company settings (admin, ops_manager)
+- `PATCH /api/settings` - Update settings (admin only)
 
 ## Data Models
 
@@ -168,15 +213,27 @@ Professional delivery management platform for Fortunix Logistics, a Nigerian dis
 - **Rider 1**: rider1@fortunix.com / Rider123
 - **Rider 2**: rider2@fortunix.com / Rider123
 
+## Recent Changes
+
+### November 18, 2025 - Security Hardening Complete
+- Implemented comprehensive role-based authorization across all backend endpoints
+- Added UserPublic type to prevent password exposure to client-side
+- Deployed 5-layer validation for rider order updates
+- Protected all sensitive endpoints with requireRole middleware
+- Added frontend route guards mirroring backend authorization
+- Received architect approval confirming production-ready security standards
+
 ## Future Enhancements
 
-### Phase 2 (Not Yet Implemented)
+### Recommended for Future Iterations
+- Automated regression tests for role-based access control
+- End-to-end test suite covering all user journeys
+- Periodic security audits
 - Google Maps/Mapbox integration for route visualization
 - Real-time WhatsApp/SMS notifications
 - Google Sheets API export
 - Real-time rider location tracking
 - Advanced analytics with charts
-- CSV export functionality
 - Print delivery receipts
 
 ### Placeholder Functions
