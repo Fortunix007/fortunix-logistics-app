@@ -8,7 +8,8 @@ import {
   insertOrderSchema,
   updateOrderSchema,
   updateSettingsSchema,
-  type User 
+  type User,
+  type UserPublic
 } from "@shared/schema";
 
 const JWT_SECRET = process.env.SESSION_SECRET || "fortunix-logistics-secret-key-2024";
@@ -71,7 +72,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Return user without password
       const { password, ...userWithoutPassword } = user;
-      res.json({ ...userWithoutPassword, token });
+      const response: UserPublic & { token: string } = { ...userWithoutPassword, token };
+      res.json(response);
     } catch (error) {
       console.error("Login error:", error);
       res.status(400).json({ message: "Invalid request" });
@@ -79,7 +81,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Dashboard Routes
-  app.get("/api/dashboard/stats", authenticateToken, async (req: AuthRequest, res) => {
+  app.get("/api/dashboard/stats", authenticateToken, requireRole("admin", "ops_manager"), async (req: AuthRequest, res) => {
     try {
       const stats = await storage.getDashboardStats();
       res.json(stats);
@@ -90,7 +92,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Order Routes
-  app.get("/api/orders", authenticateToken, async (req: AuthRequest, res) => {
+  app.get("/api/orders", authenticateToken, requireRole("admin", "ops_manager"), async (req: AuthRequest, res) => {
     try {
       const orders = await storage.getAllOrders();
       res.json(orders);
@@ -100,7 +102,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/orders/my-deliveries", authenticateToken, async (req: AuthRequest, res) => {
+  app.get("/api/orders/my-deliveries", authenticateToken, requireRole("rider"), async (req: AuthRequest, res) => {
     try {
       if (!req.user) {
         return res.status(401).json({ message: "Unauthorized" });
@@ -120,7 +122,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/orders", authenticateToken, async (req: AuthRequest, res) => {
+  app.post("/api/orders", authenticateToken, requireRole("admin", "ops_manager"), async (req: AuthRequest, res) => {
     try {
       const orderData = insertOrderSchema.parse(req.body);
       const order = await storage.createOrder(orderData);
@@ -144,14 +146,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/orders/:id", authenticateToken, async (req: AuthRequest, res) => {
+  app.patch("/api/orders/:id", authenticateToken, requireRole("admin", "ops_manager", "rider"), async (req: AuthRequest, res) => {
     try {
       const { id } = req.params;
-      const updates = updateOrderSchema.parse(req.body);
       
       const existingOrder = await storage.getOrder(id);
       if (!existingOrder) {
         return res.status(404).json({ message: "Order not found" });
+      }
+      
+      // Riders can only update orders assigned to them, and only status field
+      let updates;
+      if (req.user?.role === "rider") {
+        const rider = await storage.getRiderByUserId(req.user.id);
+        if (!rider || existingOrder.riderId !== rider.id) {
+          return res.status(403).json({ message: "You can only update orders assigned to you" });
+        }
+        
+        // For riders, ONLY allow status field - strictly enforce before parsing
+        const allowedKeys = ["status"];
+        const providedKeys = Object.keys(req.body);
+        const unauthorizedKeys = providedKeys.filter(key => !allowedKeys.includes(key));
+        
+        if (unauthorizedKeys.length > 0) {
+          return res.status(403).json({ 
+            message: "Riders can only update order status",
+            unauthorizedFields: unauthorizedKeys
+          });
+        }
+        
+        // Ensure status field is present and is a non-empty string
+        if (!req.body.status || typeof req.body.status !== "string" || req.body.status.trim() === "") {
+          return res.status(400).json({ 
+            message: "Status field is required and must be a valid non-empty string"
+          });
+        }
+        
+        // Parse only the status field for riders
+        const riderUpdateSchema = updateOrderSchema.pick({ status: true });
+        updates = riderUpdateSchema.parse(req.body);
+      } else {
+        // Admin and ops_manager can update all fields
+        updates = updateOrderSchema.parse(req.body);
       }
       
       const order = await storage.updateOrder(id, updates);
@@ -195,7 +231,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Rider Routes
-  app.get("/api/riders", authenticateToken, async (req: AuthRequest, res) => {
+  app.get("/api/riders", authenticateToken, requireRole("admin", "ops_manager"), async (req: AuthRequest, res) => {
     try {
       const riders = await storage.getAllRiders();
       
@@ -246,7 +282,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Settings Routes
-  app.get("/api/settings", authenticateToken, async (req: AuthRequest, res) => {
+  app.get("/api/settings", authenticateToken, requireRole("admin", "ops_manager"), async (req: AuthRequest, res) => {
     try {
       const settings = await storage.getSettings();
       res.json(settings);

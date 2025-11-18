@@ -1,9 +1,9 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
-import { User } from "@shared/schema";
+import { UserPublic } from "@shared/schema";
 
 interface AuthContextType {
-  user: User | null;
-  login: (user: User) => void;
+  user: UserPublic | null;
+  login: (userData: UserPublic & { token: string }) => void;
   logout: () => void;
   isAuthenticated: boolean;
 }
@@ -11,7 +11,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<UserPublic | null>(null);
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
@@ -20,9 +20,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const login = (user: User) => {
-    setUser(user);
-    localStorage.setItem("user", JSON.stringify(user));
+  const login = (userData: UserPublic & { token: string }) => {
+    setUser(userData);
+    localStorage.setItem("user", JSON.stringify(userData));
   };
 
   const logout = () => {

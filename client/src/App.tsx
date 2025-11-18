@@ -12,12 +12,21 @@ import Settings from "@/pages/settings";
 import RiderDashboard from "@/pages/rider-dashboard";
 import NotFound from "@/pages/not-found";
 
-function ProtectedRoute({ component: Component }: { component: () => JSX.Element }) {
-  const { isAuthenticated } = useAuth();
-  const [location] = useLocation();
+function ProtectedRoute({ 
+  component: Component, 
+  allowedRoles 
+}: { 
+  component: () => JSX.Element;
+  allowedRoles?: string[];
+}) {
+  const { isAuthenticated, user } = useAuth();
 
   if (!isAuthenticated) {
     return <Redirect to="/login" />;
+  }
+
+  if (allowedRoles && user && !allowedRoles.includes(user.role)) {
+    return user.role === "rider" ? <Redirect to="/rider-dashboard" /> : <Redirect to="/dashboard" />;
   }
 
   return <Component />;
@@ -45,23 +54,23 @@ function Router() {
       </Route>
 
       <Route path="/dashboard">
-        <ProtectedRoute component={Dashboard} />
+        <ProtectedRoute component={Dashboard} allowedRoles={["admin", "ops_manager"]} />
       </Route>
 
       <Route path="/orders">
-        <ProtectedRoute component={Orders} />
+        <ProtectedRoute component={Orders} allowedRoles={["admin", "ops_manager"]} />
       </Route>
 
       <Route path="/activity">
-        <ProtectedRoute component={Activity} />
+        <ProtectedRoute component={Activity} allowedRoles={["admin", "ops_manager"]} />
       </Route>
 
       <Route path="/settings">
-        <ProtectedRoute component={Settings} />
+        <ProtectedRoute component={Settings} allowedRoles={["admin"]} />
       </Route>
 
       <Route path="/rider-dashboard">
-        <ProtectedRoute component={RiderDashboard} />
+        <ProtectedRoute component={RiderDashboard} allowedRoles={["rider"]} />
       </Route>
 
       <Route component={NotFound} />

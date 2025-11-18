@@ -37,6 +37,9 @@ export const loginSchema = z.object({
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type LoginCredentials = z.infer<typeof loginSchema>;
 
+// Public user type (no password) for client-side use
+export type UserPublic = Omit<User, "password">;
+
 // Rider Schema
 export interface Rider {
   id: string;
