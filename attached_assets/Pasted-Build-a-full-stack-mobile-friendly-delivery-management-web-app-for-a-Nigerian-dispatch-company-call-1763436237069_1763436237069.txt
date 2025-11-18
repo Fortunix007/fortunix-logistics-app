@@ -1,0 +1,250 @@
+Build a full-stack, mobile-friendly delivery management web app for a Nigerian dispatch company called Fortunix Logistics, based in Satellite Town, Lagos.
+
+🏗 Tech Stack
+
+Use Node.js + Express for the backend.
+
+Use React + Bootstrap 5 for the frontend (single-page app if possible).
+
+Use SQLite (via Prisma or any simple ORM) or another simple file-based DB for now.
+
+Structure the project clearly into /server and /client (or similar) folders.
+
+👥 User Roles
+
+Implement 3 main roles:
+
+Admin / Owner (Fortune – based in the UK)
+
+Operations Manager (in Lagos)
+
+Dispatch Riders
+
+You don’t need full multi-tenant auth complexity, but create a simple authentication system:
+
+Login with email + password.
+
+Seed the database with:
+
+1 admin user
+
+1 operations manager
+
+2 example riders
+
+Use basic session or JWT auth.
+
+📦 Core Features
+1. Dashboard (for Admin & Operations Manager)
+
+A responsive dashboard page that shows:
+
+Today’s total deliveries
+
+Deliveries in progress
+
+Completed deliveries (today)
+
+Revenue estimate for today (sum of delivery fees)
+
+List of active riders and their status (Online / Offline / On Delivery)
+
+Add simple cards with stats and a deliveries table.
+
+2. Create Delivery Order
+
+A form to create a new delivery:
+
+Fields:
+
+Customer name
+
+Customer phone
+
+Pickup address
+
+Drop-off address
+
+Package description
+
+Delivery fee (₦)
+
+Payment method (Cash / Transfer / POS)
+
+Assigned rider (dropdown from riders list)
+
+Status (Pending / Assigned / In Transit / Delivered / Cancelled)
+
+When submitted:
+
+Save to database.
+
+Show it on the dashboard and in the orders list.
+
+3. Orders List & Status Updates
+
+A page/table listing all orders:
+
+Columns:
+
+Order ID
+
+Date/Time
+
+Customer name
+
+Rider
+
+Pickup → Drop-off (short)
+
+Fee
+
+Status (with colored badges)
+
+Action buttons (View / Update Status)
+
+Allow the Operations Manager to:
+
+Change status: Pending → Assigned → In Transit → Delivered / Cancelled
+
+Reassign rider
+
+4. Rider View (Simplified)
+
+A simple rider page:
+
+Rider logs in.
+
+Sees only their assigned deliveries.
+
+Can change status from:
+
+Assigned → In Transit → Delivered.
+
+Can see:
+
+Customer name
+
+Phone
+
+Pickup address
+
+Drop-off address
+
+Fee
+
+No need for full maps routing yet, but structure the code so map integration can be added later.
+
+5. Activity Log / Audit Trail
+
+Create a basic activity log table in the database that stores:
+
+Timestamp
+
+User (who made the change)
+
+Action type (e.g., “Created order”, “Updated status to Delivered”, “Reassigned rider”)
+
+Order ID
+
+Show this in an “Activity” tab only for Admin and Operations Manager.
+
+🌍 Lagos Context & Future Integration
+
+Prepare the app structure so that in future we can add:
+
+Google Maps / Mapbox integration for routes and distance.
+
+WhatsApp or SMS notification hooks (e.g., placeholder function sendDeliveryNotification(order)).
+
+Export to CSV or to Google Sheets API later.
+
+For now, just:
+
+Create a helper file (e.g., notifications.js) with placeholder functions for sending SMS/WhatsApp.
+
+Create a button “Export Orders (CSV)” that exports all orders for a chosen date range.
+
+💳 Simple Settings Page
+
+Create a basic Settings page (Admin only) with:
+
+Company name
+
+Base location (default: “Satellite Town, Lagos”)
+
+Default delivery fee suggestion (e.g., ₦4,250)
+
+Ability to add / edit riders (name, phone, bike plate number, status Active/Inactive)
+
+Store these in a small settings table.
+
+🎨 UI & UX
+
+Use Bootstrap 5 classes for layout.
+
+Make it mobile-first because Operations Manager and riders may use phones.
+
+Add a simple navigation bar with links to:
+
+Dashboard
+
+Orders
+
+Riders
+
+Activity
+
+Settings
+
+Logout
+
+Use Fortunix colors idea:
+
+Primary: dark blue or navy
+
+Accent: bright yellow or orange (for call-to-action buttons)
+
+🧪 Seed Data
+
+On first run, seed the database with:
+
+Admin user:
+
+Email: admin@fortunix.com
+
+Password: Admin123 (hashed in DB)
+
+Ops Manager:
+
+Email: ops@fortunix.com
+
+Password: Ops12345
+
+Two riders:
+
+Rider 1: “Rider One” – Plate: SMK-001
+
+Rider 2: “Rider Two” – Plate: SMK-002
+
+Also seed:
+
+3–5 example delivery orders with different statuses.
+
+📁 Project Instructions
+
+Also generate a README.md that explains:
+
+How to run the project on Replit.
+
+Default login details for admin, ops manager, and riders.
+
+Where to configure DB connection.
+
+Where to later integrate:
+
+Google Maps
+
+WhatsApp / SMS
+
+Google Sheets export
