@@ -1,7 +1,7 @@
-import { 
-  type User, 
-  type InsertUser, 
-  type Order, 
+import {
+  type User,
+  type InsertUser,
+  type Order,
   type InsertOrder,
   type UpdateOrder,
   type Rider,
@@ -10,7 +10,7 @@ import {
   type InsertActivityLog,
   type Settings,
   type UpdateSettings,
-  type DashboardStats
+  type DashboardStats,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import bcrypt from "bcryptjs";
@@ -21,29 +21,30 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   getAllUsers(): Promise<User[]>;
-  
+
   // Order operations
   getOrder(id: string): Promise<Order | undefined>;
   getAllOrders(): Promise<Order[]>;
   getOrdersByRiderId(riderId: string): Promise<Order[]>;
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrder(id: string, updates: UpdateOrder): Promise<Order | undefined>;
-  
+  deleteOrder(id: string): Promise<boolean>; // 🔥 NEW
+
   // Rider operations
   getRider(id: string): Promise<Rider | undefined>;
   getRiderByUserId(userId: string): Promise<Rider | undefined>;
   getAllRiders(): Promise<Rider[]>;
   createRider(rider: InsertRider): Promise<Rider>;
   updateRider(id: string, updates: Partial<Rider>): Promise<Rider | undefined>;
-  
+
   // Activity log operations
   createActivityLog(log: InsertActivityLog): Promise<ActivityLog>;
   getAllActivityLogs(): Promise<ActivityLog[]>;
-  
+
   // Settings operations
   getSettings(): Promise<Settings>;
   updateSettings(updates: UpdateSettings): Promise<Settings>;
-  
+
   // Dashboard operations
   getDashboardStats(): Promise<DashboardStats>;
 }
@@ -62,7 +63,7 @@ export class MemStorage implements IStorage {
     this.riders = new Map();
     this.activityLogs = new Map();
     this.orderCounter = 1000;
-    
+
     // Initialize settings
     this.settings = {
       id: "default",
@@ -71,7 +72,7 @@ export class MemStorage implements IStorage {
       defaultDeliveryFee: 4250,
       currency: "₦",
     };
-    
+
     // Seed initial data
     this.seedData();
   }
@@ -82,20 +83,20 @@ export class MemStorage implements IStorage {
       id: randomUUID(),
       email: "admin@fortunix.com",
       password: await bcrypt.hash("Admin123", 10),
-      name: "Fortune Oyewole",
+      name: "Fortune Akaleme",
       role: "admin",
       createdAt: new Date().toISOString(),
     };
-    
+
     const opsUser: User = {
       id: randomUUID(),
       email: "ops@fortunix.com",
       password: await bcrypt.hash("Ops12345", 10),
-      name: "Chioma Okafor",
+      name: "Oluwaseun Augustine Ajayi",
       role: "ops_manager",
       createdAt: new Date().toISOString(),
     };
-    
+
     const rider1User: User = {
       id: randomUUID(),
       email: "rider1@fortunix.com",
@@ -104,7 +105,7 @@ export class MemStorage implements IStorage {
       role: "rider",
       createdAt: new Date().toISOString(),
     };
-    
+
     const rider2User: User = {
       id: randomUUID(),
       email: "rider2@fortunix.com",
@@ -113,12 +114,12 @@ export class MemStorage implements IStorage {
       role: "rider",
       createdAt: new Date().toISOString(),
     };
-    
+
     this.users.set(adminUser.id, adminUser);
     this.users.set(opsUser.id, opsUser);
     this.users.set(rider1User.id, rider1User);
     this.users.set(rider2User.id, rider2User);
-    
+
     // Create riders
     const rider1: Rider = {
       id: randomUUID(),
@@ -129,24 +130,24 @@ export class MemStorage implements IStorage {
       isActive: true,
       currentOrderCount: 0,
     };
-    
+
     const rider2: Rider = {
       id: randomUUID(),
       userId: rider2User.id,
       bikePlate: "SMK-002",
       phone: "08198765432",
-      status: "offline",
+      status: "online",
       isActive: true,
       currentOrderCount: 0,
     };
-    
+
     this.riders.set(rider1.id, rider1);
     this.riders.set(rider2.id, rider2);
-    
+
     // Create sample orders
     const now = new Date();
     const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-    
+
     const order1: Order = {
       id: randomUUID(),
       orderNumber: `FTX-${this.orderCounter++}`,
@@ -163,7 +164,7 @@ export class MemStorage implements IStorage {
       updatedAt: now.toISOString(),
       deliveredAt: null,
     };
-    
+
     const order2: Order = {
       id: randomUUID(),
       orderNumber: `FTX-${this.orderCounter++}`,
@@ -180,7 +181,7 @@ export class MemStorage implements IStorage {
       updatedAt: now.toISOString(),
       deliveredAt: now.toISOString(),
     };
-    
+
     const order3: Order = {
       id: randomUUID(),
       orderNumber: `FTX-${this.orderCounter++}`,
@@ -197,7 +198,7 @@ export class MemStorage implements IStorage {
       updatedAt: now.toISOString(),
       deliveredAt: null,
     };
-    
+
     const order4: Order = {
       id: randomUUID(),
       orderNumber: `FTX-${this.orderCounter++}`,
@@ -214,7 +215,7 @@ export class MemStorage implements IStorage {
       updatedAt: now.toISOString(),
       deliveredAt: null,
     };
-    
+
     const order5: Order = {
       id: randomUUID(),
       orderNumber: `FTX-${this.orderCounter++}`,
@@ -231,17 +232,17 @@ export class MemStorage implements IStorage {
       updatedAt: now.toISOString(),
       deliveredAt: now.toISOString(),
     };
-    
+
     this.orders.set(order1.id, order1);
     this.orders.set(order2.id, order2);
     this.orders.set(order3.id, order3);
     this.orders.set(order4.id, order4);
     this.orders.set(order5.id, order5);
-    
+
     // Update rider order counts
     rider1.currentOrderCount = 1; // one in transit
     rider2.currentOrderCount = 1; // one assigned
-    
+
     // Create activity logs
     const activity1: ActivityLog = {
       id: randomUUID(),
@@ -253,7 +254,7 @@ export class MemStorage implements IStorage {
       orderNumber: order1.orderNumber,
       details: `New delivery to ${order1.dropoffAddress.split(",")[0]}`,
     };
-    
+
     const activity2: ActivityLog = {
       id: randomUUID(),
       timestamp: order2.updatedAt,
@@ -264,7 +265,7 @@ export class MemStorage implements IStorage {
       orderNumber: order2.orderNumber,
       details: `Delivered to ${order2.customerName}`,
     };
-    
+
     this.activityLogs.set(activity1.id, activity1);
     this.activityLogs.set(activity2.id, activity2);
   }
@@ -281,9 +282,9 @@ export class MemStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = randomUUID();
     const hashedPassword = await bcrypt.hash(insertUser.password, 10);
-    const user: User = { 
-      ...insertUser, 
-      id, 
+    const user: User = {
+      ...insertUser,
+      id,
       password: hashedPassword,
       createdAt: new Date().toISOString(),
     };
@@ -301,26 +302,31 @@ export class MemStorage implements IStorage {
   }
 
   async getAllOrders(): Promise<Order[]> {
-    return Array.from(this.orders.values()).sort((a, b) => 
-      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    return Array.from(this.orders.values()).sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
     );
   }
 
   async getOrdersByRiderId(riderId: string): Promise<Order[]> {
     const today = new Date().toDateString();
     return Array.from(this.orders.values())
-      .filter(order => 
-        order.riderId === riderId && 
-        new Date(order.createdAt).toDateString() === today
+      .filter(
+        (order) =>
+          order.riderId === riderId &&
+          new Date(order.createdAt).toDateString() === today,
       )
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      );
   }
 
   async createOrder(insertOrder: InsertOrder): Promise<Order> {
     const id = randomUUID();
     const orderNumber = `FTX-${this.orderCounter++}`;
     const now = new Date().toISOString();
-    
+
     const order: Order = {
       ...insertOrder,
       id,
@@ -329,9 +335,9 @@ export class MemStorage implements IStorage {
       updatedAt: now,
       deliveredAt: null,
     };
-    
+
     this.orders.set(id, order);
-    
+
     // Update rider order count if assigned
     if (order.riderId) {
       const rider = this.riders.get(order.riderId);
@@ -342,30 +348,33 @@ export class MemStorage implements IStorage {
         }
       }
     }
-    
+
     return order;
   }
 
-  async updateOrder(id: string, updates: UpdateOrder): Promise<Order | undefined> {
+  async updateOrder(
+    id: string,
+    updates: UpdateOrder,
+  ): Promise<Order | undefined> {
     const order = this.orders.get(id);
     if (!order) return undefined;
-    
+
     const oldRiderId = order.riderId;
     const oldStatus = order.status;
-    
+
     const updatedOrder: Order = {
       ...order,
       ...updates,
       updatedAt: new Date().toISOString(),
     };
-    
+
     // Set deliveredAt timestamp if status changed to delivered
     if (updates.status === "delivered" && oldStatus !== "delivered") {
       updatedOrder.deliveredAt = new Date().toISOString();
     }
-    
+
     this.orders.set(id, updatedOrder);
-    
+
     // Update rider order counts
     if (updates.riderId !== undefined && oldRiderId !== updates.riderId) {
       // Decrement old rider count
@@ -375,7 +384,7 @@ export class MemStorage implements IStorage {
           oldRider.currentOrderCount--;
         }
       }
-      
+
       // Increment new rider count
       if (updates.riderId) {
         const newRider = this.riders.get(updates.riderId);
@@ -387,7 +396,7 @@ export class MemStorage implements IStorage {
         }
       }
     }
-    
+
     // Update rider status based on order status
     if (updates.status === "delivered" || updates.status === "cancelled") {
       if (updatedOrder.riderId) {
@@ -397,8 +406,33 @@ export class MemStorage implements IStorage {
         }
       }
     }
-    
+
     return updatedOrder;
+  }
+
+  async deleteOrder(id: string): Promise<boolean> {
+    const order = this.orders.get(id);
+    if (!order) return false;
+
+    // Adjust rider order count if needed
+    if (order.riderId) {
+      const rider = this.riders.get(order.riderId);
+      if (rider && rider.currentOrderCount > 0) {
+        rider.currentOrderCount--;
+      }
+    }
+
+    // Remove the order
+    this.orders.delete(id);
+
+    // Remove any related activity logs
+    for (const [logId, log] of this.activityLogs) {
+      if (log.orderId === id) {
+        this.activityLogs.delete(logId);
+      }
+    }
+
+    return true;
   }
 
   // Rider operations
@@ -407,7 +441,9 @@ export class MemStorage implements IStorage {
   }
 
   async getRiderByUserId(userId: string): Promise<Rider | undefined> {
-    return Array.from(this.riders.values()).find(rider => rider.userId === userId);
+    return Array.from(this.riders.values()).find(
+      (rider) => rider.userId === userId,
+    );
   }
 
   async getAllRiders(): Promise<Rider[]> {
@@ -425,10 +461,13 @@ export class MemStorage implements IStorage {
     return rider;
   }
 
-  async updateRider(id: string, updates: Partial<Rider>): Promise<Rider | undefined> {
+  async updateRider(
+    id: string,
+    updates: Partial<Rider>,
+  ): Promise<Rider | undefined> {
     const rider = this.riders.get(id);
     if (!rider) return undefined;
-    
+
     const updatedRider: Rider = { ...rider, ...updates };
     this.riders.set(id, updatedRider);
     return updatedRider;
@@ -447,8 +486,9 @@ export class MemStorage implements IStorage {
   }
 
   async getAllActivityLogs(): Promise<ActivityLog[]> {
-    return Array.from(this.activityLogs.values()).sort((a, b) =>
-      new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+    return Array.from(this.activityLogs.values()).sort(
+      (a, b) =>
+        new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
     );
   }
 
@@ -466,24 +506,28 @@ export class MemStorage implements IStorage {
   async getDashboardStats(): Promise<DashboardStats> {
     const today = new Date().toDateString();
     const allOrders = Array.from(this.orders.values());
-    
+
     const todayOrders = allOrders.filter(
-      order => new Date(order.createdAt).toDateString() === today
+      (order) => new Date(order.createdAt).toDateString() === today,
     );
-    
+
     const todayTotal = todayOrders.length;
     const inProgress = todayOrders.filter(
-      order => order.status === "assigned" || order.status === "in_transit"
+      (order) => order.status === "assigned" || order.status === "in_transit",
     ).length;
-    const completed = todayOrders.filter(order => order.status === "delivered").length;
+    const completed = todayOrders.filter(
+      (order) => order.status === "delivered",
+    ).length;
     const todayRevenue = todayOrders
-      .filter(order => order.status === "delivered")
+      .filter((order) => order.status === "delivered")
       .reduce((sum, order) => sum + order.deliveryFee, 0);
-    
+
     const activeRiders = Array.from(this.riders.values()).filter(
-      rider => rider.isActive && (rider.status === "online" || rider.status === "on_delivery")
+      (rider) =>
+        rider.isActive &&
+        (rider.status === "online" || rider.status === "on_delivery"),
     ).length;
-    
+
     return {
       todayTotal,
       inProgress,

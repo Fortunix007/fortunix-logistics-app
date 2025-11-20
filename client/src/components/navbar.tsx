@@ -2,15 +2,15 @@ import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { 
-  LayoutDashboard, 
-  Package, 
-  Users, 
-  Activity, 
-  Settings, 
+import {
+  LayoutDashboard,
+  Package,
+  Users,
+  Activity,
+  Settings,
   LogOut,
   Menu,
-  X
+  X,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -25,29 +25,35 @@ export function Navbar() {
   const isAdmin = user.role === "admin";
 
   const navigation = isRider
-    ? [
-        { name: "My Deliveries", href: "/rider-dashboard", icon: Package },
-      ]
+    ? [{ name: "My Deliveries", href: "/rider-dashboard", icon: Package }]
     : [
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
         { name: "Orders", href: "/orders", icon: Package },
         { name: "Activity", href: "/activity", icon: Activity },
-        ...(isAdmin ? [{ name: "Settings", href: "/settings", icon: Settings }] : []),
+        ...(isAdmin
+          ? [{ name: "Settings", href: "/settings", icon: Settings }]
+          : []),
       ];
 
   const getRoleBadgeVariant = () => {
     switch (user.role) {
-      case "admin": return "default";
-      case "ops_manager": return "secondary";
-      case "rider": return "outline";
+      case "admin":
+        return "default";
+      case "ops_manager":
+        return "secondary";
+      case "rider":
+        return "outline";
     }
   };
 
   const getRoleLabel = () => {
     switch (user.role) {
-      case "admin": return "Admin";
-      case "ops_manager": return "Operations Manager";
-      case "rider": return "Rider";
+      case "admin":
+        return "Admin";
+      case "ops_manager":
+        return "Operations Manager";
+      case "rider":
+        return "Rider";
     }
   };
 
@@ -66,8 +72,10 @@ export function Navbar() {
               F
             </div>
             <div className="hidden sm:block">
-              <h1 className="text-lg font-semibold text-foreground">Fortunix Logistics</h1>
-              <p className="text-xs text-muted-foreground">Satellite Town, Lagos</p>
+              <h1 className="text-lg font-semibold text-foreground">
+                Fortunix Logistics
+              </h1>
+              <p className="text-xs text-muted-foreground"></p>
             </div>
           </div>
 
@@ -82,7 +90,7 @@ export function Navbar() {
                     variant={isActive ? "secondary" : "ghost"}
                     size="sm"
                     className="gap-2"
-                    data-testid={`link-${item.name.toLowerCase().replace(/\s+/g, '-')}`}
+                    data-testid={`link-${item.name.toLowerCase().replace(/\s+/g, "-")}`}
                   >
                     <Icon className="h-4 w-4" />
                     {item.name}
@@ -96,16 +104,21 @@ export function Navbar() {
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex items-center gap-2">
               <div className="text-right hidden lg:block">
-                <p className="text-sm font-medium text-foreground">{user.name}</p>
+                <p className="text-sm font-medium text-foreground">
+                  {user.name}
+                </p>
                 <p className="text-xs text-muted-foreground">{user.email}</p>
               </div>
-              <Badge variant={getRoleBadgeVariant()} data-testid="badge-user-role">
+              <Badge
+                variant={getRoleBadgeVariant()}
+                data-testid="badge-user-role"
+              >
                 {getRoleLabel()}
               </Badge>
             </div>
-            <Button 
-              variant="outline" 
-              size="sm" 
+            <Button
+              variant="outline"
+              size="sm"
               onClick={handleLogout}
               className="gap-2"
               data-testid="button-logout"
@@ -113,7 +126,7 @@ export function Navbar() {
               <LogOut className="h-4 w-4" />
               <span className="hidden sm:inline">Logout</span>
             </Button>
-            
+
             {/* Mobile menu button */}
             <Button
               variant="ghost"
@@ -122,7 +135,11 @@ export function Navbar() {
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               data-testid="button-mobile-menu"
             >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
             </Button>
           </div>
         </div>
@@ -132,12 +149,12 @@ export function Navbar() {
           <div className="md:hidden pb-4 pt-2 space-y-2">
             <div className="flex items-center gap-2 pb-3 mb-3 border-b">
               <div className="flex-1">
-                <p className="text-sm font-medium text-foreground">{user.name}</p>
+                <p className="text-sm font-medium text-foreground">
+                  {user.name}
+                </p>
                 <p className="text-xs text-muted-foreground">{user.email}</p>
               </div>
-              <Badge variant={getRoleBadgeVariant()}>
-                {getRoleLabel()}
-              </Badge>
+              <Badge variant={getRoleBadgeVariant()}>{getRoleLabel()}</Badge>
             </div>
             {navigation.map((item) => {
               const Icon = item.icon;

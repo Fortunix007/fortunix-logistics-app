@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fortunix Logistics – Book a Delivery</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Google Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav
+      class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm sticky-top"
+    >
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="#">
+          <div class="brand-logo me-2">F</div>
+          <div class="d-flex flex-column">
+            <span class="fw-semibold">Fortunix Logistics</span>
+            <small class="text-muted-foreground">Satellite Town, Lagos</small>
+          </div>
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#mainNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+            <li class="nav-item">
+              <a class="nav-link active" href="#hero">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#services">Services</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#booking">Book a Delivery</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#contact">Contact</a>
+            </li>
+            <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
+              <a href="#booking" class="btn btn-primary btn-sm px-3">
+                Book Now
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero-section py-5 py-lg-6">
+      <div class="container">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-6">
+            <span class="badge bg-primary-soft mb-3">
+              Fast • Reliable • Lagos-wide
+            </span>
+            <h1 class="display-5 fw-bold text-white mb-3">
+              On-demand deliveries across Lagos, powered by Fortunix.
+            </h1>
+            <p class="lead text-hero-muted mb-4">
+              Same-day pick-ups and deliveries from Satellite Town to every
+              corner of Lagos. Trusted riders, real-time coordination,
+              professional service.
+            </p>
+            <div class="d-flex flex-wrap gap-3 mb-4">
+              <a href="#booking" class="btn btn-primary btn-lg px-4">
+                Book a Delivery
+              </a>
+              <a href="#services" class="btn btn-outline-light btn-lg px-4">
+                View Services
+              </a>
+            </div>
+            <div class="hero-stats d-flex flex-wrap gap-4">
+              <div>
+                <span class="h4 fw-bold text-white">24/7</span>
+                <p class="mb-0 text-hero-muted small">
+                  Operations in Satellite Town
+                </p>
+              </div>
+              <div>
+                <span class="h4 fw-bold text-white">Under 60min</span>
+                <p class="mb-0 text-hero-muted small">Average pick-up time*</p>
+              </div>
+              <div>
+                <span class="h4 fw-bold text-white">100%</span>
+                <p class="mb-0 text-hero-muted small">
+                  Focus on customer satisfaction
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-5 offset-lg-1">
+            <div class="hero-card shadow-lg rounded-4 p-4 p-lg-4 bg-dark-2">
+              <h2 class="h4 mb-3 text-white">Quick Booking Snapshot</h2>
+              <p class="small text-hero-muted mb-3">
+                Get an overview of how Fortunix handles your deliveries.
+              </p>
+              <ul class="list-unstyled mb-0 hero-list">
+                <li>
+                  <span class="icon-badge me-2">1</span>
+                  You place a booking online
+                </li>
+                <li>
+                  <span class="icon-badge me-2">2</span>
+                  Ops team assigns a vetted rider
+                </li>
+                <li>
+                  <span class="icon-badge me-2">3</span>
+                  Rider picks up & delivers on time
+                </li>
+                <li>
+                  <span class="icon-badge me-2">4</span>
+                  Status is updated in our Fortunix system
+                </li>
+              </ul>
+              <div class="mt-4">
+                <a href="#booking" class="btn btn-primary w-100">
+                  Start Your Booking
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-5 bg-light">
+      <div class="container">
+        <div class="text-center mb-5">
+          <h2 class="fw-bold">Our Services</h2>
+          <p class="text-muted">
+            Designed to support businesses, individuals, and e-commerce vendors
+            in Lagos.
+          </p>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="service-card h-100 shadow-sm rounded-4 p-4">
+              <div class="service-icon mb-3">
+                <i class="bi bi-bicycle"></i>
+              </div>
+              <h5 class="fw-semibold mb-2">Same-Day Dispatch</h5>
+              <p class="text-muted mb-3">
+                Fast pick-up and delivery for urgent items within the same day
+                across Lagos.
+              </p>
+              <ul class="list-unstyled small text-muted mb-0">
+                <li>• Documents & parcels</li>
+                <li>• Time-sensitive deliveries</li>
+                <li>• Direct to door</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="service-card h-100 shadow-sm rounded-4 p-4">
+              <div class="service-icon mb-3">
+                <i class="bi bi-shop"></i>
+              </div>
+              <h5 class="fw-semibold mb-2">E-commerce & SMEs</h5>
+              <p class="text-muted mb-3">
+                Reliable last-mile delivery for online vendors and local
+                businesses.
+              </p>
+              <ul class="list-unstyled small text-muted mb-0">
+                <li>• Cash on delivery options</li>
+                <li>• Multiple drop-offs</li>
+                <li>• Regular vendor support</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="service-card h-100 shadow-sm rounded-4 p-4">
+              <div class="service-icon mb-3">
+                <i class="bi bi-geo-alt"></i>
+              </div>
+              <h5 class="fw-semibold mb-2">Island & Mainland Coverage</h5>
+              <p class="text-muted mb-3">
+                From Satellite Town to Lekki, Ikeja, VI and beyond—we’ve got you
+                covered.
+              </p>
+              <ul class="list-unstyled small text-muted mb-0">
+                <li>• Lagos-wide coverage</li>
+                <li>• Trained riders</li>
+                <li>• Real-time coordination</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Booking Section -->
+    <section id="booking" class="py-5 booking-section">
+      <div class="container">
+        <div class="row g-4 align-items-start">
+          <div class="col-lg-5">
+            <h2 class="fw-bold mb-3">Book a Delivery</h2>
+            <p class="text-muted mb-4">
+              Fill in the details below and our operations team will assign a
+              rider and confirm your booking.
+            </p>
+            <div class="booking-highlight-card shadow-sm rounded-4 p-3 mb-3">
+              <h6 class="fw-semibold mb-1">Need regular deliveries?</h6>
+              <p class="small text-muted mb-0">
+                We support e-commerce vendors, pharmacies, food businesses and
+                SMEs. Contact us for a tailored delivery plan.
+              </p>
+            </div>
+            <ul class="list-unstyled small text-muted mb-4 booking-bullets">
+              <li>• Same-day service available (subject to time & location)</li>
+              <li>• You’ll receive a call or WhatsApp confirmation</li>
+              <li>• Payment can be cash, transfer or POS</li>
+            </ul>
+          </div>
+
+          <div class="col-lg-7">
+            <div class="card shadow-lg rounded-4 border-0">
+              <div class="card-body p-4 p-lg-4">
+                <h3 class="h5 mb-3">Delivery Details</h3>
+
+                <div id="bookingAlert" class="alert d-none" role="alert"></div>
+
+                <form id="bookingForm" novalidate>
+                  <!-- Customer Info -->
+                  <div class="row g-3 mb-2">
+                    <div class="col-md-6">
+                      <label for="fullName" class="form-label"
+                        >Full Name *</label
+                      >
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="fullName"
+                        required
+                      />
+                      <div class="invalid-feedback">
+                        Please enter your name.
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="phone" class="form-label"
+                        >Phone Number *</label
+                      >
+                      <input
+                        type="tel"
+                        class="form-control"
+                        id="phone"
+                        placeholder="0803 XXX XXXX"
+                        required
+                      />
+                      <div class="invalid-feedback">
+                        Please enter a valid phone number.
+                      </div>
+                    </div>
+                    <div class="col-md-12">
+                      <label for="email" class="form-label"
+                        >Email (optional)</label
+                      >
+                      <input
+                        type="email"
+                        class="form-control"
+                        id="email"
+                        placeholder="you@email.com"
+                      />
+                    </div>
+                  </div>
+
+                  <hr class="my-3" />
+
+                  <!-- Package & Route -->
+                  <div class="row g-3 mb-2">
+                    <div class="col-md-12">
+                      <label for="packageType" class="form-label">
+                        Package Type *
+                      </label>
+                      <select id="packageType" class="form-select" required>
+                        <option value="">Select package type</option>
+                        <option>Documents</option>
+                        <option>Electronics</option>
+                        <option>Food / Groceries</option>
+                        <option>Fashion / Clothing</option>
+                        <option>Pharmacy / Medical</option>
+                        <option>Other</option>
+                      </select>
+                      <div class="invalid-feedback">
+                        Please select a package type.
+                      </div>
+                    </div>
+
+                    <div class="col-md-6">
+                      <label for="pickupAddress" class="form-label">
+                        Pickup Address *
+                      </label>
+                      <textarea
+                        id="pickupAddress"
+                        class="form-control"
+                        rows="2"
+                        placeholder="Full pickup address in Lagos"
+                        required
+                      ></textarea>
+                      <div class="invalid-feedback">
+                        Please enter the pickup address.
+                      </div>
+                    </div>
+
+                    <div class="col-md-6">
+                      <label for="dropoffAddress" class="form-label">
+                        Drop-off Address *
+                      </label>
+                      <textarea
+                        id="dropoffAddress"
+                        class="form-control"
+                        rows="2"
+                        placeholder="Full drop-off address in Lagos"
+                        required
+                      ></textarea>
+                      <div class="invalid-feedback">
+                        Please enter the drop-off address.
+                      </div>
+                    </div>
+                  </div>
+
+                  <hr class="my-3" />
+
+                  <!-- Time, Payment, Notes -->
+                  <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                      <label for="deliveryDate" class="form-label">
+                        Preferred Date *
+                      </label>
+                      <input
+                        type="date"
+                        id="deliveryDate"
+                        class="form-control"
+                        required
+                      />
+                      <div class="invalid-feedback">Please choose a date.</div>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="deliveryTime" class="form-label">
+                        Preferred Time *
+                      </label>
+                      <input
+                        type="time"
+                        id="deliveryTime"
+                        class="form-control"
+                        required
+                      />
+                      <div class="invalid-feedback">Please choose a time.</div>
+                    </div>
+
+                    <div class="col-md-6">
+                      <label for="paymentMethod" class="form-label">
+                        Payment Method *
+                      </label>
+                      <select id="paymentMethod" class="form-select" required>
+                        <option value="">Select payment method</option>
+                        <option>Cash on Delivery</option>
+                        <option>Bank Transfer</option>
+                        <option>POS</option>
+                      </select>
+                      <div class="invalid-feedback">
+                        Please select a payment method.
+                      </div>
+                    </div>
+
+                    <div class="col-md-6">
+                      <label for="notes" class="form-label">
+                        Extra Notes (optional)
+                      </label>
+                      <textarea
+                        id="notes"
+                        class="form-control"
+                        rows="2"
+                        placeholder="Any extra info for the rider or ops team"
+                      ></textarea>
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn btn-primary w-100 py-2">
+                    Submit Booking
+                  </button>
+                  <p class="small text-muted mt-2 mb-0">
+                    By submitting you agree that a Fortunix team member may
+                    contact you via phone or WhatsApp to confirm the booking.
+                  </p>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact / Footer -->
+    <footer id="contact" class="footer-section py-4 bg-dark text-light">
+      <div class="container">
+        <div class="row gy-3 align-items-center">
+          <div class="col-md-6">
+            <h6 class="mb-1">Contact Fortunix Logistics</h6>
+            <p class="small mb-0 text-muted-foreground">
+              Satellite Town, Lagos • Phone / WhatsApp: +234 XXX XXX XXXX
+            </p>
+          </div>
+          <div class="col-md-6 text-md-end">
+            <p class="small mb-0 text-muted-foreground">
+              &copy; <span id="year"></span> Fortunix Logistics. All rights
+              reserved.
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JS -->
+    <script src="script.js"></script>
+  </body>
+</html>
