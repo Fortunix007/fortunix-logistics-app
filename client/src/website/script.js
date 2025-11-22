@@ -19,11 +19,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const bookingForm = document.getElementById("bookingForm");
   const bookingAlert = document.getElementById("bookingAlert");
-  const submitBtn = document.getElementById("submitBtn");
+  let submitBtn = document.getElementById("submitBtn");
 
   if (!bookingForm) {
     console.warn("[Fortunix Website] bookingForm not found.");
     return;
+  }
+
+  // Fallback: grab the submit button inside the form if no #submitBtn id
+  if (!submitBtn) {
+    submitBtn = bookingForm.querySelector('button[type="submit"]');
   }
 
   console.log("[Fortunix Website] Script loaded. API:", API_ENDPOINT);
@@ -65,9 +70,9 @@ document.addEventListener("DOMContentLoaded", () => {
   bookingForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
+    // Match only the fields that actually exist in the HTML
     const requiredIds = [
       "fullName",
-      "customerType",
       "phone",
       "packageType",
       "pickupAddress",
@@ -92,10 +97,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (!valid) {
-      setAlert(
-        "error",
-        "<strong>Please fill in all required fields.</strong>",
-      );
+      setAlert("error", "<strong>Please fill in all required fields.</strong>");
       const firstInvalid = document.querySelector(".is-invalid");
       if (firstInvalid) {
         firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -104,10 +106,20 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const getVal = (id) => document.getElementById(id).value.trim();
+    const getVal = (id) => {
+      const el = document.getElementById(id);
+      return el && el.value ? el.value.trim() : "";
+    };
 
     const fullName = getVal("fullName");
-    const customerType = getVal("customerType"); // Personal or Vendor
+
+    // customerType is optional (not in your current HTML) – default to "Personal"
+    const customerTypeEl = document.getElementById("customerType");
+    const customerType =
+      customerTypeEl && customerTypeEl.value.trim()
+        ? customerTypeEl.value.trim()
+        : "Personal";
+
     const phone = getVal("phone");
     const emailEl = document.getElementById("email");
     const email = emailEl && emailEl.value ? emailEl.value.trim() : "";

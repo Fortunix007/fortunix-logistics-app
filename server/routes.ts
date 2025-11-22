@@ -61,16 +61,10 @@ function requireRole(...roles: string[]) {
   };
 }
 
-// Small helper to make CSV safe
-function csvEscape(value: string | number | null | undefined): string {
-  if (value === null || value === undefined) return '""';
-  const str = String(value);
-  const escaped = str.replace(/"/g, '""');
-  return `"${escaped}"`;
-}
-
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Authentication Routes
+  // ---------------------------------------------------------------------------
+  // AUTH ROUTES
+  // ---------------------------------------------------------------------------
   app.post("/api/auth/login", async (req, res) => {
     try {
       const credentials = loginSchema.parse(req.body);
@@ -104,12 +98,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Dashboard Routes
+  // ---------------------------------------------------------------------------
+  // PUBLIC BOOKING ROUTE (WEBSITE FORM)
+  // ---------------------------------------------------------------------------
+  app.post("/api/public/bookings", async (req, res) => {
+    try {
+      // The website's script.js already sends a payload shaped like InsertOrder
+      const orderData = insertOrderSchema.parse(req.body);
+
+      // Force safe defaults (in case someone tinkers with the form)
+      const cleanOrderData = {
+        ...orderData,
+        deliveryFee: 0, // You can update this later from dashboard
+        status: "pending" as const,
+        riderId: null,
+      };
+
+      const order = await storage.createOrder(cleanOrderData);
+
+      // Attach booking to your Ops Manager in activity log (if exists)
+      const opsUser = await storage.getUserByEmail("ops@fortunix.com");
+      if (opsUser) {
+        await storage.createActivityLog({
+          userId: opsUser.id,
+          userName: opsUser.name,
+          action: "New booking from website",
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          details: `Website booking from ${order.customerName}`,
+        });
+      }
+
+      return res.status(201).json({
+        success: true,
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        message: "Booking received and logged in Fortunix dashboard.",
+      });
+    } catch (error: any) {
+      console.error("Public booking error:", error);
+      return res.status(400).json({
+        success: false,
+        message: "Invalid booking data",
+        details: error?.message ?? "Validation failed",
+      });
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // DASHBOARD ROUTES
+  // ---------------------------------------------------------------------------
   app.get(
     "/api/dashboard/stats",
     authenticateToken,
     requireRole("admin", "ops_manager"),
-    async (req: AuthRequest, res) => {
+    async (_req: AuthRequest, res) => {
       try {
         const stats = await storage.getDashboardStats();
         res.json(stats);
@@ -120,12 +163,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   );
 
-  // Order Routes
+  // ---------------------------------------------------------------------------
+  // ORDER ROUTES
+  // ---------------------------------------------------------------------------
   app.get(
     "/api/orders",
     authenticateToken,
     requireRole("admin", "ops_manager"),
-    async (req: AuthRequest, res) => {
+    async (_req: AuthRequest, res) => {
       try {
         const orders = await storage.getAllOrders();
         res.json(orders);
@@ -204,12 +249,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         let updates;
+
         if (req.user?.role === "rider") {
           const rider = await storage.getRiderByUserId(req.user.id);
           if (!rider || existingOrder.riderId !== rider.id) {
-            return res
-              .status(403)
-              .json({ message: "You can only update orders assigned to you" });
+            return res.status(403).json({
+              message: "You can only update orders assigned to you",
+            });
           }
 
           const allowedKeys = ["status"];
@@ -259,15 +305,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const riders = await storage.getAllRiders();
             const newRider = riders.find((r) => r.id === updates.riderId);
             const oldRider = riders.find((r) => r.id === existingOrder.riderId);
+            const newRiderUser = newRider
+              ? await storage.getUser(newRider.userId)
+              : null;
+            const oldRiderUser = oldRider
+              ? await storage.getUser(oldRider.userId)
+              : null;
+
             details = `Changed from ${
-              oldRider
-                ? (await storage.getUser(oldRider.userId))?.name
-                : "Unassigned"
-            } to ${
-              newRider
-                ? (await storage.getUser(newRider.userId))?.name
-                : "Unassigned"
-            }`;
+              oldRiderUser ? oldRiderUser.name : "Unassigned"
+            } to ${newRiderUser ? newRiderUser.name : "Unassigned"}`;
           }
 
           if (action) {
@@ -290,74 +337,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   );
 
-  // 🔥 NEW: Export orders as CSV
-  app.get(
-    "/api/orders/export",
+  // NEW: DELETE ORDER ROUTE
+  app.delete(
+    "/api/orders/:id",
     authenticateToken,
     requireRole("admin", "ops_manager"),
     async (req: AuthRequest, res) => {
       try {
-        const orders = await storage.getAllOrders();
-        const riders = await storage.getAllRiders();
-        const users = await storage.getAllUsers();
+        const { id } = req.params;
 
-        const riderMap = new Map<string, string>(); // riderId -> riderName
-        for (const rider of riders) {
-          const u = users.find((usr) => usr.id === rider.userId);
-          riderMap.set(rider.id, u?.name || "Unassigned");
+        const existingOrder = await storage.getOrder(id);
+        if (!existingOrder) {
+          return res.status(404).json({ message: "Order not found" });
         }
 
-        const header = [
-          "Order Number",
-          "Date/Time",
-          "Customer Name",
-          "Customer Phone",
-          "Pickup Address",
-          "Drop-off Address",
-          "Package Description",
-          "Delivery Fee (NGN)",
-          "Payment Method",
-          "Status",
-          "Rider Name",
-        ];
+        await storage.deleteOrder(id);
 
-        const rows = orders.map((order) => {
-          const riderName = order.riderId
-            ? riderMap.get(order.riderId) || "Unassigned"
-            : "Unassigned";
+        if (req.user) {
+          await storage.createActivityLog({
+            userId: req.user.id,
+            userName: req.user.name,
+            action: "Deleted order",
+            orderId: existingOrder.id,
+            orderNumber: existingOrder.orderNumber,
+            details: "Order deleted from dashboard",
+          });
+        }
 
-          return [
-            csvEscape(order.orderNumber),
-            csvEscape(new Date(order.createdAt).toISOString()),
-            csvEscape(order.customerName),
-            csvEscape(order.customerPhone),
-            csvEscape(order.pickupAddress),
-            csvEscape(order.dropoffAddress),
-            csvEscape(order.packageDescription),
-            csvEscape(order.deliveryFee),
-            csvEscape(order.paymentMethod),
-            csvEscape(order.status),
-            csvEscape(riderName),
-          ].join(",");
-        });
-
-        const csv = [header.map(csvEscape).join(","), ...rows].join("\n");
-
-        // Return CSV wrapped in JSON so we can use apiRequest() on the client
-        res.json({ csv });
+        return res.status(200).json({ success: true });
       } catch (error) {
-        console.error("Export orders CSV error:", error);
-        res.status(500).json({ message: "Failed to export orders" });
+        console.error("Delete order error:", error);
+        return res.status(500).json({ message: "Failed to delete order" });
       }
     },
   );
 
-  // Rider Routes
+  // ---------------------------------------------------------------------------
+  // RIDER ROUTES
+  // ---------------------------------------------------------------------------
   app.get(
     "/api/riders",
     authenticateToken,
     requireRole("admin", "ops_manager"),
-    async (req: AuthRequest, res) => {
+    async (_req: AuthRequest, res) => {
       try {
         const riders = await storage.getAllRiders();
 
@@ -408,12 +430,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   );
 
-  // Activity Log Routes
+  // ---------------------------------------------------------------------------
+  // RIDER PERFORMANCE ROUTE
+  // ---------------------------------------------------------------------------
+  app.get(
+    "/api/performance/riders",
+    authenticateToken,
+    requireRole("admin", "ops_manager"),
+    async (_req: AuthRequest, res) => {
+      try {
+        const riders = await storage.getAllRiders();
+        const users = await storage.getAllUsers();
+        const allOrders = await storage.getAllOrders();
+
+        const performance = riders.map((rider) => {
+          const riderUser = users.find((u) => u.id === rider.userId);
+
+          const riderOrders = allOrders.filter((o) => o.riderId === rider.id);
+          const delivered = riderOrders.filter(
+            (o) => o.status === "delivered",
+          ).length;
+          const cancelled = riderOrders.filter(
+            (o) => o.status === "cancelled",
+          ).length;
+          const inTransit = riderOrders.filter(
+            (o) => o.status === "in_transit",
+          ).length;
+          const assigned = riderOrders.filter(
+            (o) => o.status === "assigned",
+          ).length;
+
+          const totalOrders = riderOrders.length;
+
+          // Option 3 scoring: Delivered*3 + In Transit*1 - Cancelled*2
+          const score = delivered * 3 + inTransit * 1 - cancelled * 2;
+
+          return {
+            riderId: rider.id,
+            name: riderUser?.name || "Unknown",
+            bikePlate: rider.bikePlate,
+            delivered,
+            inTransit,
+            assigned,
+            cancelled,
+            totalOrders,
+            score,
+          };
+        });
+
+        res.json(performance);
+      } catch (error) {
+        console.error("Performance route error:", error);
+        res.status(500).json({ message: "Failed to fetch rider performance" });
+      }
+    },
+  );
+
+  // ---------------------------------------------------------------------------
+  // ACTIVITY LOG ROUTES
+  // ---------------------------------------------------------------------------
   app.get(
     "/api/activity",
     authenticateToken,
     requireRole("admin", "ops_manager"),
-    async (req: AuthRequest, res) => {
+    async (_req: AuthRequest, res) => {
       try {
         const activities = await storage.getAllActivityLogs();
         res.json(activities);
@@ -424,12 +504,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   );
 
-  // Settings Routes
+  // ---------------------------------------------------------------------------
+  // SETTINGS ROUTES
+  // ---------------------------------------------------------------------------
   app.get(
     "/api/settings",
     authenticateToken,
     requireRole("admin", "ops_manager"),
-    async (req: AuthRequest, res) => {
+    async (_req: AuthRequest, res) => {
       try {
         const settings = await storage.getSettings();
         res.json(settings);

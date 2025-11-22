@@ -39,7 +39,7 @@ export default function Dashboard() {
       case "online":
         return "bg-green-500";
       case "on_delivery":
-        return "bg-accent";
+        return "bg-blue-600";
       case "offline":
         return "bg-muted-foreground";
       default:
@@ -101,130 +101,104 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#001F4D] text-white">
       <Navbar />
 
-      {/* Match Navbar & Orders for perfect horizontal alignment */}
+      {/* Page container */}
       <div className="container mx-auto px-4 md:px-6 lg:px-8 py-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div className="fortunix-header mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-foreground">Dashboard</h1>
-            <p className="text-muted-foreground mt-1">
-              Welcome back, {user?.name}
-            </p>
+            <h1 className="text-4xl font-extrabold tracking-tight">
+              Fortunix Dashboard
+            </h1>
+            <p className="text-blue-200 mt-1">Welcome back, {user?.name}</p>
           </div>
-          <div className="flex gap-2">
-            <Link href="/orders">
-              <Button className="gap-2" data-testid="button-create-delivery">
-                <Plus className="h-4 w-4" />
-                New Delivery
-              </Button>
-            </Link>
-          </div>
+          <Link href="/orders">
+            <Button className="bg-[#003B95] hover:bg-[#002F75] text-white px-5 py-2 gap-2">
+              <Plus className="h-4 w-4" />
+              New Delivery
+            </Button>
+          </Link>
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Today&apos;s Total
-              </CardTitle>
-              <Package className="h-5 w-5 text-muted-foreground" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          {/* Today Total */}
+          <Card className="fortunix-card">
+            <CardHeader className="fortunix-stat">
+              <CardTitle>Today’s Total</CardTitle>
+              <Package className="h-5 w-5 text-blue-300" />
             </CardHeader>
             <CardContent>
               {statsLoading ? (
-                <Skeleton className="h-8 w-16" />
+                <Skeleton className="h-8 w-16 bg-blue-900" />
               ) : (
                 <>
-                  <div
-                    className="text-2xl font-bold"
-                    data-testid="text-today-total"
-                  >
+                  <div className="text-3xl font-bold text-white">
                     {stats?.todayTotal || 0}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    deliveries
-                  </p>
+                  <p className="text-sm text-blue-200 mt-1">deliveries</p>
                 </>
               )}
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                In Progress
-              </CardTitle>
-              <Loader className="h-5 w-5 text-accent" />
+          {/* In Progress */}
+          <Card className="fortunix-card">
+            <CardHeader className="fortunix-stat">
+              <CardTitle>In Progress</CardTitle>
+              <Loader className="h-5 w-5 text-yellow-300" />
             </CardHeader>
             <CardContent>
               {statsLoading ? (
-                <Skeleton className="h-8 w-16" />
+                <Skeleton className="h-8 w-16 bg-blue-900" />
               ) : (
                 <>
-                  <div
-                    className="text-2xl font-bold text-accent"
-                    data-testid="text-in-progress"
-                  >
+                  <div className="text-3xl font-bold text-yellow-400">
                     {stats?.inProgress || 0}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    active orders
-                  </p>
+                  <p className="text-sm text-blue-200 mt-1">active orders</p>
                 </>
               )}
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Completed Today
-              </CardTitle>
-              <CheckCircle className="h-5 w-5 text-green-500" />
+          {/* Completed */}
+          <Card className="fortunix-card">
+            <CardHeader className="fortunix-stat">
+              <CardTitle>Completed Today</CardTitle>
+              <CheckCircle className="h-5 w-5 text-green-400" />
             </CardHeader>
             <CardContent>
               {statsLoading ? (
-                <Skeleton className="h-8 w-16" />
+                <Skeleton className="h-8 w-16 bg-blue-900" />
               ) : (
                 <>
-                  <div
-                    className="text-2xl font-bold text-green-600"
-                    data-testid="text-completed"
-                  >
+                  <div className="text-3xl font-bold text-green-400">
                     {stats?.completed || 0}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    delivered
-                  </p>
+                  <p className="text-sm text-blue-200 mt-1">delivered</p>
                 </>
               )}
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                Today&apos;s Revenue
-              </CardTitle>
-              <TrendingUp className="h-5 w-5 text-primary" />
+          {/* Revenue */}
+          <Card className="fortunix-card">
+            <CardHeader className="fortunix-stat">
+              <CardTitle>Today’s Revenue</CardTitle>
+              <TrendingUp className="h-5 w-5 text-pink-300" />
             </CardHeader>
             <CardContent>
               {statsLoading ? (
-                <Skeleton className="h-8 w-24" />
+                <Skeleton className="h-8 w-24 bg-blue-900" />
               ) : (
                 <>
-                  <div
-                    className="text-2xl font-bold text-primary"
-                    data-testid="text-revenue"
-                  >
+                  <div className="text-3xl font-bold text-pink-300">
                     {formatCurrency(stats?.todayRevenue || 0)}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    total earnings
-                  </p>
+                  <p className="text-sm text-blue-200 mt-1">total earnings</p>
                 </>
               )}
             </CardContent>
@@ -232,46 +206,46 @@ export default function Dashboard() {
         </div>
 
         {/* Quick Actions */}
-        <div className="flex flex-wrap gap-2 mb-6">
+        <div className="flex flex-wrap gap-3 mb-8">
           <Link href="/orders">
-            <Button variant="outline" className="gap-2">
+            <Button className="bg-transparent border border-blue-300 text-blue-200 hover:bg-blue-800/30 gap-2">
               <Package className="h-4 w-4" />
               View All Orders
             </Button>
           </Link>
+
           <Button
-            variant="outline"
-            className="gap-2"
             onClick={handleExportCsv}
-            data-testid="button-export-csv"
+            className="bg-transparent border border-blue-300 text-blue-200 hover:bg-blue-800/30 gap-2"
           >
             <Download className="h-4 w-4" />
             Export CSV
           </Button>
         </div>
 
-        {/* Active Riders Panel */}
-        <Card>
+        {/* Active Riders */}
+        <Card className="fortunix-card">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-xl">Active Riders</CardTitle>
-                <p className="text-sm text-muted-foreground mt-1">
+                <CardTitle className="text-2xl">Active Riders</CardTitle>
+                <p className="text-blue-200 text-sm mt-1">
                   {stats?.activeRiders || 0} riders online
                 </p>
               </div>
-              <Users className="h-6 w-6 text-muted-foreground" />
+              <Users className="h-7 w-7 text-blue-300" />
             </div>
           </CardHeader>
+
           <CardContent>
             {ridersLoading ? (
               <div className="space-y-3">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="flex items-center gap-3">
-                    <Skeleton className="h-10 w-10 rounded-full" />
+                  <div key={i} className="flex items-center gap-4">
+                    <Skeleton className="h-10 w-10 bg-blue-900 rounded-full" />
                     <div className="flex-1">
-                      <Skeleton className="h-4 w-32 mb-2" />
-                      <Skeleton className="h-3 w-24" />
+                      <Skeleton className="h-4 w-32 bg-blue-900 mb-2" />
+                      <Skeleton className="h-3 w-24 bg-blue-900" />
                     </div>
                   </div>
                 ))}
@@ -279,36 +253,30 @@ export default function Dashboard() {
             ) : riders && riders.length > 0 ? (
               <div className="space-y-3">
                 {riders.map((rider) => (
-                  <div
-                    key={rider.id}
-                    className="flex items-center gap-3 p-3 rounded-md hover-elevate border"
-                    data-testid={`card-rider-${rider.id}`}
-                  >
+                  <div key={rider.id} className="fortunix-rider">
                     <Avatar>
-                      <AvatarFallback className="bg-primary text-primary-foreground">
+                      <AvatarFallback className="bg-[#003B95] text-white">
                         {rider.user.name.charAt(0)}
                       </AvatarFallback>
                     </Avatar>
+
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p className="font-medium text-foreground truncate">
-                          {rider.user.name}
-                        </p>
-                        <div
-                          className={`w-2 h-2 rounded-full ${getRiderStatusColor(
-                            rider.status,
-                          )}`}
-                        />
-                      </div>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="font-medium text-white truncate">
+                        {rider.user.name}
+                      </p>
+                      <p className="text-blue-200 text-sm">
                         {rider.bikePlate} • {rider.phone}
                       </p>
                     </div>
+
                     <div className="text-right">
-                      <Badge variant="outline" className="whitespace-nowrap">
+                      <Badge
+                        variant="outline"
+                        className="border-blue-300 text-blue-300"
+                      >
                         {getRiderStatusText(rider.status)}
                       </Badge>
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <p className="text-xs text-blue-200 mt-1">
                         {rider.currentOrderCount}{" "}
                         {rider.currentOrderCount === 1 ? "order" : "orders"}
                       </p>
@@ -317,7 +285,7 @@ export default function Dashboard() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8 text-muted-foreground">
+              <div className="text-center py-8 text-blue-200">
                 <Users className="h-12 w-12 mx-auto mb-3 opacity-50" />
                 <p>No riders available</p>
               </div>

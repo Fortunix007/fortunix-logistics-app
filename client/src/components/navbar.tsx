@@ -5,10 +5,10 @@ import { Badge } from "@/components/ui/badge";
 import {
   LayoutDashboard,
   Package,
-  Users,
   Activity,
-  Settings,
+  Settings as SettingsIcon,
   LogOut,
+  BarChart3,
   Menu,
   X,
 } from "lucide-react";
@@ -30,8 +30,9 @@ export function Navbar() {
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
         { name: "Orders", href: "/orders", icon: Package },
         { name: "Activity", href: "/activity", icon: Activity },
+        { name: "Performance", href: "/performance", icon: BarChart3 },
         ...(isAdmin
-          ? [{ name: "Settings", href: "/settings", icon: Settings }]
+          ? [{ name: "Settings", href: "/settings", icon: SettingsIcon }]
           : []),
       ];
 
@@ -63,19 +64,58 @@ export function Navbar() {
   };
 
   return (
-    <nav className="border-b bg-card">
+    <nav className="bg-[#001F4D] border-b border-blue-900 shadow-lg">
       <div className="mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Top Bar */}
         <div className="flex h-16 items-center justify-between">
-          {/* Logo and Brand */}
+          {/* LOGO / BRAND */}
           <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-10 h-10 rounded-md bg-primary text-primary-foreground font-bold text-lg">
-              F
+            {/* New full logo (icon + text) */}
+            <div className="flex items-center">
+              <svg
+                className="h-8 w-auto text-white"
+                viewBox="0 0 260 64"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-label="Fortunix Logistics"
+                role="img"
+              >
+                {/* Wing icon */}
+                <g fill="currentColor">
+                  <polygon points="0,38 52,38 34,52 0,52" />
+                  <polygon points="0,26 72,26 54,36 0,36" />
+                  <polygon points="0,14 92,14 74,24 0,24" />
+                  <polygon points="0,2 112,2 94,12 0,12" />
+                </g>
+
+                {/* Text block */}
+                <g fill="currentColor">
+                  <text
+                    x="130"
+                    y="26"
+                    fontFamily="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+                    fontSize="20"
+                    fontWeight="700"
+                  >
+                    FORTUNIX
+                  </text>
+                  <text
+                    x="130"
+                    y="44"
+                    fontFamily="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+                    fontSize="12"
+                    fontWeight="500"
+                    letterSpacing="3"
+                  >
+                    LOGISTICS
+                  </text>
+                </g>
+              </svg>
             </div>
-            <div className="hidden sm:block">
-              <h1 className="text-lg font-semibold text-foreground">
-                Fortunix Logistics
-              </h1>
-              <p className="text-xs text-muted-foreground"></p>
+
+            <div className="hidden sm:block leading-tight">
+              <p className="text-xs text-blue-200 uppercase tracking-wide"></p>
+
+              <p className="text-[11px] text-blue-300"></p>
             </div>
           </div>
 
@@ -87,10 +127,11 @@ export function Navbar() {
               return (
                 <Link key={item.href} href={item.href}>
                   <Button
-                    variant={isActive ? "secondary" : "ghost"}
+                    variant="ghost"
                     size="sm"
-                    className="gap-2"
-                    data-testid={`link-${item.name.toLowerCase().replace(/\s+/g, "-")}`}
+                    className={`gap-2 text-blue-200 hover:text-white hover:bg-blue-900/40 ${
+                      isActive ? "bg-blue-900/60 text-white" : ""
+                    }`}
                   >
                     <Icon className="h-4 w-4" />
                     {item.name}
@@ -100,70 +141,83 @@ export function Navbar() {
             })}
           </div>
 
-          {/* User Info and Logout */}
           <div className="flex items-center gap-3">
+            {/* User Info */}
             <div className="hidden sm:flex items-center gap-2">
-              <div className="text-right hidden lg:block">
-                <p className="text-sm font-medium text-foreground">
+              <div className="hidden lg:block text-right leading-tight">
+                <p className="text-sm font-medium text-white truncate max-w-[160px]">
                   {user.name}
                 </p>
-                <p className="text-xs text-muted-foreground">{user.email}</p>
+                <p className="text-xs text-blue-200 truncate max-w-[180px]">
+                  {user.email}
+                </p>
               </div>
               <Badge
                 variant={getRoleBadgeVariant()}
-                data-testid="badge-user-role"
+                className="bg-blue-900 border-blue-700 text-blue-100"
               >
                 {getRoleLabel()}
               </Badge>
             </div>
+
+            {/* Logout */}
             <Button
               variant="outline"
               size="sm"
               onClick={handleLogout}
-              className="gap-2"
-              data-testid="button-logout"
+              className="gap-2 border-blue-500 text-blue-200 hover:bg-blue-900/50 hover:text-white"
             >
               <LogOut className="h-4 w-4" />
               <span className="hidden sm:inline">Logout</span>
             </Button>
 
-            {/* Mobile menu button */}
+            {/* Mobile menu toggle */}
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden"
+              className="md:hidden text-blue-100"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              data-testid="button-mobile-menu"
             >
               {mobileMenuOpen ? (
-                <X className="h-5 w-5" />
+                <X className="h-6 w-6" />
               ) : (
-                <Menu className="h-5 w-5" />
+                <Menu className="h-6 w-6" />
               )}
             </Button>
           </div>
         </div>
 
-        {/* Mobile Navigation */}
+        {/* Mobile navigation */}
         {mobileMenuOpen && (
-          <div className="md:hidden pb-4 pt-2 space-y-2">
-            <div className="flex items-center gap-2 pb-3 mb-3 border-b">
+          <div className="md:hidden pb-4 pt-2 space-y-2 bg-[#001F4D] border-t border-blue-900">
+            {/* Mobile user */}
+            <div className="flex items-center gap-2 pb-3 mb-3 border-b border-blue-900">
               <div className="flex-1">
-                <p className="text-sm font-medium text-foreground">
+                <p className="text-sm font-medium text-white truncate">
                   {user.name}
                 </p>
-                <p className="text-xs text-muted-foreground">{user.email}</p>
+                <p className="text-xs text-blue-200 truncate">{user.email}</p>
               </div>
-              <Badge variant={getRoleBadgeVariant()}>{getRoleLabel()}</Badge>
+              <Badge
+                variant={getRoleBadgeVariant()}
+                className="bg-blue-900 border-blue-700 text-blue-100"
+              >
+                {getRoleLabel()}
+              </Badge>
             </div>
+
+            {/* Mobile Nav Links */}
             {navigation.map((item) => {
               const Icon = item.icon;
               const isActive = location === item.href;
+
               return (
                 <Link key={item.href} href={item.href}>
                   <Button
-                    variant={isActive ? "secondary" : "ghost"}
-                    className="w-full justify-start gap-2"
+                    variant="ghost"
+                    className={`w-full justify-start gap-2 text-blue-200 hover:bg-blue-900/40 hover:text-white ${
+                      isActive ? "bg-blue-900/60 text-white" : ""
+                    }`}
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     <Icon className="h-4 w-4" />
