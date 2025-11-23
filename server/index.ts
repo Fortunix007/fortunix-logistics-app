@@ -51,36 +51,37 @@ app.use(
 );
 
 // -------------------------------------------------------------------
-// PUBLIC BOOKING WEBSITE
+// PUBLIC WEBSITE AT ROOT DOMAIN
 // -------------------------------------------------------------------
-// Your booking website lives in: client/src/website
-// This mounts it at /website, and we'll also point the ROOT domain to it.
+// Files live in: client/src/website
+// Behaviour:
+// - fortunixlogistics.com and www.fortunixlogistics.com -> PUBLIC WEBSITE
+// - dashboard.fortunixlogistics.com -> SKIP website, let React/Vite handle
 // -------------------------------------------------------------------
 
 const publicWebsitePath = path.join(__dirname, "../client/src/website");
+const publicStatic = express.static(publicWebsitePath);
 
-// Serve static assets for the public website
-app.use("/website", express.static(publicWebsitePath));
-
-log("Static booking website mapped at /website");
-
-// Root domain handler:
-// - fortunixlogistics.com and www.fortunixlogistics.com -> /website
-// - dashboard.fortunixlogistics.com -> let React/Vite handle it (login)
-app.get("/", (req: Request, res: Response, next: NextFunction) => {
+// Host-aware static website middleware
+app.use((req: Request, res: Response, next: NextFunction) => {
   const host = (req.headers.host || "").toLowerCase();
 
-  // If this is the dashboard subdomain, don't redirect — let Vite/React serve the login.
+  // If the request is for the dashboard subdomain, do NOT serve the public site
   if (host.startsWith("dashboard.")) {
     return next();
   }
 
-  // All other hosts (fortunixlogistics.com, www.fortunixlogistics.com) go to the public website
-  return res.redirect(302, "/website");
+  // For fortunixlogistics.com, www.fortunixlogistics.com, etc.,
+  // try to serve the public site (index.html, assets, etc.)
+  return publicStatic(req, res, next);
 });
 
+log(
+  "🌐 Public website served at root for fortunixlogistics.com and www.fortunixlogistics.com",
+);
+
 // -------------------------------------------------------------------
-// API ROUTES
+// API ROUTES + DASHBOARD (React/Vite client)
 // -------------------------------------------------------------------
 
 (async () => {
@@ -97,10 +98,14 @@ app.get("/", (req: Request, res: Response, next: NextFunction) => {
 
   // -------------------------------------------------------------------
   // React/Vite client (Dashboard)
-  // Only loaded AFTER static /website so they don't conflict.
-  // For the main host it will still serve at "/", but the root path
-  // is now intercepted above and redirected to /website, unless the
-  // hostname starts with "dashboard."
+  // -------------------------------------------------------------------
+  // For any requests that are NOT:
+  // - static public website files
+  // - API routes
+  // this will serve the React app (used for dashboard).
+  //
+  // On dashboard.fortunixlogistics.com, '/' will hit this React app
+  // because the public-site middleware above is skipped for that host.
   // -------------------------------------------------------------------
   if (app.get("env") === "development") {
     await setupVite(app, server);
@@ -121,7 +126,10 @@ app.get("/", (req: Request, res: Response, next: NextFunction) => {
     },
     () => {
       log(`🚀 Server running on port ${port}`);
-      log(`🌐 Public website available at /website`);
+      log(`🌐 Public website available at root (/)`);
+      log(
+        `🔐 Dashboard served by React/Vite (e.g. /dashboard or dashboard subdomain)`,
+      );
       log(`📦 Booking API expected at /api/public/bookings`);
     },
   );
