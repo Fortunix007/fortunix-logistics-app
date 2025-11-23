@@ -51,18 +51,33 @@ app.use(
 );
 
 // -------------------------------------------------------------------
-// 🚀 SERVE BOOKING WEBSITE HERE (Option 1)
+// PUBLIC BOOKING WEBSITE
 // -------------------------------------------------------------------
 // Your booking website lives in: client/src/website
-// This mounts it at: https://<your-app>.replit.dev/website
+// This mounts it at /website, and we'll also point the ROOT domain to it.
 // -------------------------------------------------------------------
 
-app.use(
-  "/website",
-  express.static(path.join(__dirname, "../client/src/website")),
-);
+const publicWebsitePath = path.join(__dirname, "../client/src/website");
+
+// Serve static assets for the public website
+app.use("/website", express.static(publicWebsitePath));
 
 log("Static booking website mapped at /website");
+
+// Root domain handler:
+// - fortunixlogistics.com and www.fortunixlogistics.com -> /website
+// - dashboard.fortunixlogistics.com -> let React/Vite handle it (login)
+app.get("/", (req: Request, res: Response, next: NextFunction) => {
+  const host = (req.headers.host || "").toLowerCase();
+
+  // If this is the dashboard subdomain, don't redirect — let Vite/React serve the login.
+  if (host.startsWith("dashboard.")) {
+    return next();
+  }
+
+  // All other hosts (fortunixlogistics.com, www.fortunixlogistics.com) go to the public website
+  return res.redirect(302, "/website");
+});
 
 // -------------------------------------------------------------------
 // API ROUTES
@@ -83,6 +98,9 @@ log("Static booking website mapped at /website");
   // -------------------------------------------------------------------
   // React/Vite client (Dashboard)
   // Only loaded AFTER static /website so they don't conflict.
+  // For the main host it will still serve at "/", but the root path
+  // is now intercepted above and redirected to /website, unless the
+  // hostname starts with "dashboard."
   // -------------------------------------------------------------------
   if (app.get("env") === "development") {
     await setupVite(app, server);
@@ -103,7 +121,7 @@ log("Static booking website mapped at /website");
     },
     () => {
       log(`🚀 Server running on port ${port}`);
-      log(`🌐 Booking website available at /website`);
+      log(`🌐 Public website available at /website`);
       log(`📦 Booking API expected at /api/public/bookings`);
     },
   );
