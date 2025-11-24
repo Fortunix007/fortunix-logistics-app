@@ -58,7 +58,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   
   // If accessing from dashboard subdomain and not already on /dashboard path
   if (host.startsWith("dashboard.")) {
-    if (!req.url.startsWith("/dashboard") && !req.url.startsWith("/api")) {
+    // Don't redirect API calls or asset requests
+    if (!req.url.startsWith("/dashboard") && !req.url.startsWith("/api") && !req.url.startsWith("/assets")) {
       log(`[REDIRECT] ${host}${req.url} → /dashboard`);
       return res.redirect(301, "/dashboard");
     }
@@ -100,8 +101,9 @@ app.use(
   // Serve static assets (CSS, JS, images) from website folder at root
   // This handles /styles.css, /script.js, /images/*, etc.
   app.use((req, res, next) => {
-    // Only handle non-dashboard, non-API requests
-    if (!req.url.startsWith("/dashboard") && !req.url.startsWith("/api") && !req.url.startsWith("/@")) {
+    // Only handle non-dashboard, non-API, non-assets requests
+    // Exclude /assets so dashboard production assets can be served
+    if (!req.url.startsWith("/dashboard") && !req.url.startsWith("/api") && !req.url.startsWith("/@") && !req.url.startsWith("/assets")) {
       return express.static(websitePath)(req, res, next);
     }
     next();
