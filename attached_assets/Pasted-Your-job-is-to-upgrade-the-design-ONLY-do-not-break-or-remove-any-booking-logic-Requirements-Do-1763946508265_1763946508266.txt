@@ -1,0 +1,134 @@
+Your job is to upgrade the design ONLY — do not break or remove any booking logic.
+Requirements
+
+
+Do NOT change any of these:
+
+
+HTML id and name attributes on the booking form fields
+
+
+The structure of the <form id="bookingForm"> and its inputs
+
+
+Any element used by script.js (e.g. bookingAlert, bookingForm, etc.)
+
+
+The form’s submit behaviour, validation, or API calls
+
+
+You may wrap sections in additional containers or add classes, but the existing IDs, names and JS hooks must remain.
+
+
+Visual style goals
+
+
+Make the site look like a modern logistics / dispatch brand.
+
+
+Use a vibrant, professional color palette inspired by the brand name “Fortunix Logistics” (trustworthy blues + energetic accent color).
+
+
+Large, bold hero section with:
+
+
+Headline that clearly explains the service.
+
+
+Subheading for value proposition.
+
+
+Strong call-to-action button: “Book a Delivery”.
+
+
+
+
+Improve typography (clear hierarchy for h1, h2, body text).
+
+
+Add consistent spacing, shadows, hover effects and smooth scrolling.
+
+
+
+
+New / improved sections
+
+
+Hero section: stronger layout, better visuals (e.g. dispatch riders, Lagos city vibe).
+
+
+“Why Choose Fortunix” / Benefits section with icons and 3–6 key selling points.
+
+
+Service Areas section (e.g. Satellite Town, Mainland, Island, corporate deliveries).
+
+
+How It Works (3–4 simple steps with icons).
+
+
+Business Clients / Use Cases section (online vendors, pharmacies, restaurants, corporate).
+
+
+Testimonials block for social proof.
+
+
+FAQ section focused on pricing, delivery time, payment methods, safety, and coverage.
+
+
+Improved footer with contact details (WhatsApp, email, location) and quick links.
+
+
+
+
+Layout & UX
+
+
+Keep the site as a single-page scrolling site with navbar links smoothly scrolling to sections.
+
+
+Make the navbar sticky and add active link highlighting when scrolling.
+
+
+Ensure fully responsive design for mobile, tablet and desktop.
+
+
+Make the “Book a Delivery” button in the hero smoothly scroll to the booking section.
+
+
+Keep the booking section clearly visible and easy to complete.
+
+
+
+
+Implementation details
+
+
+Update index.html and styles.css to achieve this.
+
+
+You may slightly extend script.js for UI-only effects (e.g. smooth scrolling, navbar active state), but do not change any existing booking logic.
+
+
+Clean, well-structured CSS (use variables where helpful, avoid unnecessary frameworks since Bootstrap is already included).
+
+
+Make sure all existing images still work; if you add new placeholders, use generic filenames and keep them optional.
+
+
+
+
+Final check
+
+
+After changes, the booking form must still submit exactly as before.
+
+
+No console errors.
+
+
+All section links in the navbar must scroll correctly.
+
+
+
+
+Please now refactor and rewrite index.html, styles.css, and (if needed) script.js to match all of the above, while keeping the booking system fully functional.

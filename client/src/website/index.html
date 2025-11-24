@@ -2,12 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Fortunix Logistics – Book a Delivery in Lagos</title>
+    <title>Fortunix Logistics – Fast, Reliable Delivery in Lagos | Same-Day Dispatch</title>
     <meta
       name="description"
-      content="Fast, reliable same-day deliveries from Satellite Town to every corner of Lagos. Book a Fortunix Logistics rider for parcels, food, documents and more."
+      content="Book trusted dispatch riders for same-day deliveries across Lagos. Fortunix Logistics serves vendors, pharmacies, restaurants with trained riders from Satellite Town to Island & Mainland. Cash, POS, or transfer payments accepted."
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    
+    <!-- Open Graph Tags -->
+    <meta property="og:title" content="Fortunix Logistics – Fast Delivery in Lagos" />
+    <meta property="og:description" content="Same-day dispatch service across Lagos Island & Mainland. Trusted by vendors, pharmacies, and restaurants." />
+    <meta property="og:type" content="website" />
 
     <!-- Bootstrap CSS -->
     <link
@@ -28,11 +33,8 @@
   </head>
   <body>
     <!-- NAVBAR -->
-    <nav
-      class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top"
-    >
+    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top" id="mainNavbar">
       <div class="container">
-        <!-- UPDATED LOGO + SLOGAN -->
         <a class="navbar-brand d-flex align-items-center gap-2" href="#top">
           <div class="fortunix-logo-wrap d-flex align-items-center">
             <svg
@@ -83,7 +85,6 @@
             <small class="text-muted">Satellite Town, Lagos</small>
           </div>
         </a>
-        <!-- END UPDATED LOGO + SLOGAN -->
 
         <button
           class="navbar-toggler"
@@ -100,84 +101,96 @@
         <div class="collapse navbar-collapse justify-content-end" id="mainNav">
           <ul class="navbar-nav me-3 mb-2 mb-lg-0">
             <li class="nav-item">
-              <a class="nav-link" href="#how-it-works">How it works</a>
+              <a class="nav-link" href="#why-choose">Why Choose Us</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="#who-we-serve">Who we serve</a>
+              <a class="nav-link" href="#service-areas">Service Areas</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="#booking">Book a delivery</a>
+              <a class="nav-link" href="#how-it-works">How It Works</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#who-we-serve">Who We Serve</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#faq">FAQ</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#booking">Book Now</a>
             </li>
           </ul>
-          <a href="#booking" class="btn btn-primary btn-sm"> Book Now </a>
+          <a href="#booking" class="btn btn-accent btn-sm">
+            <i class="bi bi-truck"></i> Book Delivery
+          </a>
         </div>
       </div>
     </nav>
 
     <main id="top">
       <!-- HERO SECTION -->
-      <section class="hero-section py-5 py-md-6">
+      <section class="hero-section">
         <div class="container">
-          <div class="row align-items-center g-4">
+          <div class="row align-items-center g-5">
             <!-- Text Column -->
             <div class="col-lg-6">
-              <span class="badge bg-primary-subtle text-primary mb-3">
-                Lagos-wide same-day dispatch
+              <span class="badge mb-3">
+                <i class="bi bi-lightning-charge"></i> Lagos-wide same-day dispatch
               </span>
-              <h1 class="display-5 fw-bold mb-3">
-                Fast, reliable deliveries from Satellite Town to every corner of
-                Lagos.
+              <h1 class="display-4 fw-bold mb-4">
+                Fast, Reliable Deliveries Across Lagos
               </h1>
-              <p class="lead text-muted mb-3">
-                Fortunix Logistics gives you trained riders, live tracking and
-                an operations manager watching every trip – so your packages
-                arrive safely and on time.
+              <p class="lead mb-4">
+                From Satellite Town to every corner of Lagos, Fortunix Logistics connects you with trained riders, live tracking, and an operations manager watching every trip – ensuring your packages arrive safely and on time.
               </p>
 
-              <ul class="list-unstyled text-muted mb-4">
-                <li>• Same-day dispatch across Island &amp; Mainland</li>
-                <li>• Perfect for vendors, pharmacies &amp; restaurants</li>
-                <li>• Cash, transfer or POS payments</li>
-                <li>• Every booking enters our Fortunix control dashboard</li>
-              </ul>
-
-              <div class="d-flex flex-wrap gap-2 mb-3">
-                <a href="#booking" class="btn btn-primary btn-lg px-4">
-                  Book a Delivery
-                </a>
-                <a
-                  href="https://wa.me/YOUR_WHATSAPP_NUMBER"
-                  target="_blank"
-                  class="btn btn-outline-success btn-lg d-flex align-items-center gap-2"
-                >
-                  <i class="bi bi-whatsapp"></i>
-                  Talk to Ops on WhatsApp
-                </a>
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <div class="hero-feature-badge">
+                    <i class="bi bi-shield-check text-success"></i>
+                    <span>Verified riders</span>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="hero-feature-badge">
+                    <i class="bi bi-clock text-primary"></i>
+                    <span>Same-day delivery</span>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="hero-feature-badge">
+                    <i class="bi bi-map text-warning"></i>
+                    <span>Island & Mainland</span>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="hero-feature-badge">
+                    <i class="bi bi-credit-card text-info"></i>
+                    <span>Flexible payments</span>
+                  </div>
+                </div>
               </div>
 
-              <div class="d-flex flex-wrap gap-3 small text-muted">
-                <div class="d-flex align-items-center gap-2">
-                  <i class="bi bi-shield-check text-success"></i>
-                  <span>Verified riders</span>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                  <i class="bi bi-truck text-primary"></i>
-                  <span>Same-day delivery</span>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                  <i class="bi bi-map text-warning"></i>
-                  <span>Island &amp; Mainland</span>
-                </div>
+              <div class="d-flex flex-wrap gap-3">
+                <a href="#booking" class="btn btn-primary btn-lg">
+                  <i class="bi bi-truck"></i> Book a Delivery
+                </a>
+                <a
+                  href="https://wa.me/2348145834720"
+                  target="_blank"
+                  class="btn btn-outline-success btn-lg"
+                >
+                  <i class="bi bi-whatsapp"></i> WhatsApp Us
+                </a>
               </div>
             </div>
 
             <!-- Image Column -->
             <div class="col-lg-6 d-none d-lg-block">
-              <div class="hero-image-card shadow-lg rounded-4 overflow-hidden">
+              <div class="hero-image-card">
                 <img
                   src="images/bike rider.jpg"
-                  alt="Fortunix Logistics rider on dispatch in Lagos"
-                  class="img-fluid hero-main-img"
+                  alt="Fortunix Logistics professional dispatch rider in Lagos"
+                  class="hero-main-img"
                 />
               </div>
             </div>
@@ -185,65 +198,85 @@
         </div>
       </section>
 
-      <!-- WHO WE SERVE -->
-      <section id="who-we-serve" class="py-5 bg-light">
+      <!-- WHY CHOOSE FORTUNIX -->
+      <section id="why-choose" class="py-5 bg-light">
         <div class="container">
-          <div class="row mb-4">
-            <div class="col-lg-8">
-              <h2 class="h3 fw-bold mb-2">Who we work with</h2>
-              <p class="text-muted mb-0">
-                Whether you send 5 parcels a week or 50 a day, Fortunix keeps
-                your deliveries moving across Lagos.
-              </p>
-            </div>
+          <div class="section-header">
+            <h2 class="fw-bold">Why Choose Fortunix Logistics</h2>
+            <p class="section-subtitle">
+              The trusted partner for businesses and individuals across Lagos
+            </p>
           </div>
 
-          <div class="row g-3">
-            <div class="col-6 col-md-3">
-              <div class="p-3 bg-white rounded-3 shadow-sm hover-lift h-100">
-                <div class="mb-2">
-                  <i class="bi bi-bag-check text-primary fs-4"></i>
+          <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+              <div class="benefit-card">
+                <div class="benefit-icon">
+                  <i class="bi bi-speedometer2"></i>
                 </div>
-                <p class="fw-semibold mb-1">Online Vendors</p>
-                <p class="small text-muted mb-0">
-                  Instagram, WhatsApp &amp; Jumia sellers who need daily
-                  dispatch.
+                <h3>Lightning-Fast Delivery</h3>
+                <p>
+                  Same-day dispatch across Lagos Island and Mainland. Your packages arrive when you need them, without delays.
                 </p>
               </div>
             </div>
 
-            <div class="col-6 col-md-3">
-              <div class="p-3 bg-white rounded-3 shadow-sm hover-lift h-100">
-                <div class="mb-2">
-                  <i class="bi bi-capsule-pill text-success fs-4"></i>
+            <div class="col-md-6 col-lg-4">
+              <div class="benefit-card">
+                <div class="benefit-icon">
+                  <i class="bi bi-person-check"></i>
                 </div>
-                <p class="fw-semibold mb-1">Pharmacies</p>
-                <p class="small text-muted mb-0">
-                  Trusted riders for medicine and health deliveries.
+                <h3>Trained & Verified Riders</h3>
+                <p>
+                  Every Fortunix rider is vetted, trained, and equipped with proper safety gear. Your deliveries are in safe hands.
                 </p>
               </div>
             </div>
 
-            <div class="col-6 col-md-3">
-              <div class="p-3 bg-white rounded-3 shadow-sm hover-lift h-100">
-                <div class="mb-2">
-                  <i class="bi bi-egg-fried text-warning fs-4"></i>
+            <div class="col-md-6 col-lg-4">
+              <div class="benefit-card">
+                <div class="benefit-icon">
+                  <i class="bi bi-eye"></i>
                 </div>
-                <p class="fw-semibold mb-1">Restaurants</p>
-                <p class="small text-muted mb-0">
-                  Hot meals delivered quickly to your customers.
+                <h3>Real-Time Tracking</h3>
+                <p>
+                  Our operations manager monitors every delivery through the Fortunix dashboard, ensuring accountability.
                 </p>
               </div>
             </div>
 
-            <div class="col-6 col-md-3">
-              <div class="p-3 bg-white rounded-3 shadow-sm hover-lift h-100">
-                <div class="mb-2">
-                  <i class="bi bi-briefcase text-info fs-4"></i>
+            <div class="col-md-6 col-lg-4">
+              <div class="benefit-card">
+                <div class="benefit-icon">
+                  <i class="bi bi-cash-coin"></i>
                 </div>
-                <p class="fw-semibold mb-1">Corporate Dispatch</p>
-                <p class="small text-muted mb-0">
-                  Documents and parcels between offices, banks &amp; partners.
+                <h3>Flexible Payments</h3>
+                <p>
+                  Pay with cash, bank transfer, or POS. We make it convenient for you and your customers.
+                </p>
+              </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+              <div class="benefit-card">
+                <div class="benefit-icon">
+                  <i class="bi bi-headset"></i>
+                </div>
+                <h3>Dedicated Support</h3>
+                <p>
+                  Friendly operations team ready to help via WhatsApp, email, or phone. We're here when you need us.
+                </p>
+              </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+              <div class="benefit-card">
+                <div class="benefit-icon">
+                  <i class="bi bi-graph-up-arrow"></i>
+                </div>
+                <h3>Business-Ready</h3>
+                <p>
+                  Whether it's 5 parcels a week or 50 a day, we scale with your business needs seamlessly.
                 </p>
               </div>
             </div>
@@ -251,50 +284,333 @@
         </div>
       </section>
 
-      <!-- HOW IT WORKS -->
-      <section id="how-it-works" class="py-5">
+      <!-- SERVICE AREAS -->
+      <section id="service-areas" class="py-5">
         <div class="container">
-          <div class="row mb-4">
-            <div class="col-lg-8">
-              <h2 class="h3 fw-bold mb-2">How Fortunix works</h2>
-              <p class="text-muted mb-0">
-                A simple booking flow that still gives you full control of your
-                deliveries.
-              </p>
+          <div class="section-header">
+            <h2 class="fw-bold">We Cover All of Lagos</h2>
+            <p class="section-subtitle">
+              From Satellite Town to the furthest corners of Lagos State
+            </p>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+              <div class="area-card">
+                <span class="area-icon">🏢</span>
+                <h4>Lagos Island</h4>
+                <p class="text-muted mb-0">Marina, CMS, Victoria Island, Lekki, Ajah, Ikoyi</p>
+              </div>
             </div>
+
+            <div class="col-md-6 col-lg-3">
+              <div class="area-card">
+                <span class="area-icon">🏘️</span>
+                <h4>Lagos Mainland</h4>
+                <p class="text-muted mb-0">Yaba, Surulere, Ikeja, Ojota, Maryland, Festac</p>
+              </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+              <div class="area-card">
+                <span class="area-icon">🏡</span>
+                <h4>Satellite Town</h4>
+                <p class="text-muted mb-0">Our home base – fastest delivery times in the area</p>
+              </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+              <div class="area-card">
+                <span class="area-icon">🚛</span>
+                <h4>Corporate Routes</h4>
+                <p class="text-muted mb-0">Office-to-office, bank runs, document delivery</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center mt-5">
+            <p class="text-muted mb-3">
+              <strong>Don't see your area?</strong> Contact us – we're constantly expanding our coverage.
+            </p>
+            <a href="#booking" class="btn btn-primary">
+              Book Your Delivery Now
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS -->
+      <section id="how-it-works" class="py-5 bg-light">
+        <div class="container">
+          <div class="section-header">
+            <h2 class="fw-bold">How Fortunix Works</h2>
+            <p class="section-subtitle">
+              A simple 3-step process that gives you full control
+            </p>
           </div>
 
           <div class="row g-4">
             <div class="col-md-4">
-              <div class="step-card h-100">
+              <div class="step-card">
                 <div class="step-number">1</div>
-                <h3 class="h5">You fill the booking form</h3>
-                <p class="text-muted small mb-0">
-                  Tell us the pickup, drop-off, package type and ideal time. You
-                  can also add notes for the rider.
+                <h3>Fill the Booking Form</h3>
+                <p class="text-muted mb-0">
+                  Enter pickup location, drop-off address, package details, and preferred time. Add special notes for the rider if needed.
                 </p>
               </div>
             </div>
 
             <div class="col-md-4">
-              <div class="step-card h-100">
+              <div class="step-card">
                 <div class="step-number">2</div>
-                <h3 class="h5">Ops confirms &amp; assigns rider</h3>
-                <p class="text-muted small mb-0">
-                  Our operations manager reviews your booking in the Fortunix
-                  dashboard, confirms price and assigns a trained rider.
+                <h3>Ops Confirms & Assigns Rider</h3>
+                <p class="text-muted mb-0">
+                  Our operations manager reviews your booking, confirms the price, and assigns the best available trained rider.
                 </p>
               </div>
             </div>
 
             <div class="col-md-4">
-              <div class="step-card h-100">
+              <div class="step-card">
                 <div class="step-number">3</div>
-                <h3 class="h5">Delivery completed &amp; recorded</h3>
-                <p class="text-muted small mb-0">
-                  We deliver, collect payment if needed, and log the trip for
-                  your records – so you always know what happened.
+                <h3>Delivery Completed & Tracked</h3>
+                <p class="text-muted mb-0">
+                  Rider picks up, delivers safely, collects payment if needed, and logs the trip – so you always have a record.
                 </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WHO WE SERVE -->
+      <section id="who-we-serve" class="py-5">
+        <div class="container">
+          <div class="section-header">
+            <h2 class="fw-bold">Who We Work With</h2>
+            <p class="section-subtitle">
+              Trusted by businesses and individuals across Lagos
+            </p>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-6 col-md-3">
+              <div class="client-card">
+                <i class="bi bi-bag-check client-icon text-primary"></i>
+                <h4 class="h6 fw-bold">Online Vendors</h4>
+                <p class="small text-muted mb-0">
+                  Instagram, WhatsApp, and e-commerce sellers who need daily dispatch.
+                </p>
+              </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+              <div class="client-card">
+                <i class="bi bi-capsule-pill client-icon text-success"></i>
+                <h4 class="h6 fw-bold">Pharmacies</h4>
+                <p class="small text-muted mb-0">
+                  Trusted riders for medicine and health product deliveries.
+                </p>
+              </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+              <div class="client-card">
+                <i class="bi bi-egg-fried client-icon text-warning"></i>
+                <h4 class="h6 fw-bold">Restaurants</h4>
+                <p class="small text-muted mb-0">
+                  Hot meals delivered quickly to keep your customers satisfied.
+                </p>
+              </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+              <div class="client-card">
+                <i class="bi bi-briefcase client-icon text-info"></i>
+                <h4 class="h6 fw-bold">Corporate Offices</h4>
+                <p class="small text-muted mb-0">
+                  Documents and parcels between offices, banks, and partners.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TESTIMONIALS -->
+      <section id="testimonials" class="py-5 bg-light">
+        <div class="container">
+          <div class="section-header">
+            <h2 class="fw-bold">What Our Clients Say</h2>
+            <p class="section-subtitle">
+              Real feedback from businesses using Fortunix every day
+            </p>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+              <div class="testimonial-card">
+                <div class="rating-stars mb-3">
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                </div>
+                <p class="testimonial-text mb-4">
+                  "Since I started using Fortunix, my customers get their parcels faster and I don't have to chase riders all day. I just send bookings and they handle the rest."
+                </p>
+                <div class="d-flex align-items-center gap-3">
+                  <div class="avatar-circle">T</div>
+                  <div>
+                    <p class="mb-0 fw-bold small">Tolu Adeyemi</p>
+                    <p class="mb-0 text-muted small">Online Fashion Vendor</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+              <div class="testimonial-card">
+                <div class="rating-stars mb-3">
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                </div>
+                <p class="testimonial-text mb-4">
+                  "Reliable, professional, and always on time. Fortunix has become our go-to for urgent medicine deliveries across Lagos. Highly recommended!"
+                </p>
+                <div class="d-flex align-items-center gap-3">
+                  <div class="avatar-circle">C</div>
+                  <div>
+                    <p class="mb-0 fw-bold small">Chioma Okafor</p>
+                    <p class="mb-0 text-muted small">Pharmacy Manager</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+              <div class="testimonial-card">
+                <div class="rating-stars mb-3">
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                  <i class="bi bi-star-fill"></i>
+                </div>
+                <p class="testimonial-text mb-4">
+                  "Professional service! The tracking system gives us peace of mind, and the riders are always courteous. Best dispatch service in Satellite Town."
+                </p>
+                <div class="d-flex align-items-center gap-3">
+                  <div class="avatar-circle">E</div>
+                  <div>
+                    <p class="mb-0 fw-bold small">Emeka Nnamdi</p>
+                    <p class="mb-0 text-muted small">Restaurant Owner</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ SECTION -->
+      <section id="faq" class="py-5">
+        <div class="container">
+          <div class="section-header">
+            <h2 class="fw-bold">Frequently Asked Questions</h2>
+            <p class="section-subtitle">
+              Everything you need to know about our delivery service
+            </p>
+          </div>
+
+          <div class="row justify-content-center">
+            <div class="col-lg-8">
+              <div class="faq-item">
+                <button class="faq-question" type="button">
+                  <span>How much does delivery cost?</span>
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                  <p class="mb-0">
+                    Delivery fees vary based on distance and package size. Typical rates range from ₦2,000 to ₦5,000 within Lagos. Our operations manager will confirm the exact price after reviewing your booking details. We offer special rates for businesses with regular delivery needs.
+                  </p>
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button class="faq-question" type="button">
+                  <span>How fast can you deliver?</span>
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                  <p class="mb-0">
+                    We specialize in same-day delivery across Lagos. For urgent deliveries within Satellite Town and nearby areas, we can often complete pickups within 30-60 minutes. Island-to-Mainland deliveries typically take 2-4 hours depending on traffic and time of day.
+                  </p>
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button class="faq-question" type="button">
+                  <span>What payment methods do you accept?</span>
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                  <p class="mb-0">
+                    We accept cash on delivery, bank transfer, and POS payments. You can choose your preferred payment method when filling out the booking form. For regular business clients, we can arrange invoice billing and weekly settlements.
+                  </p>
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button class="faq-question" type="button">
+                  <span>Are your riders insured and verified?</span>
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                  <p class="mb-0">
+                    Yes! All Fortunix riders undergo background verification and training. They're equipped with proper safety gear and registered with our central dashboard. Our operations manager tracks every delivery for accountability and customer safety.
+                  </p>
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button class="faq-question" type="button">
+                  <span>Can I track my delivery?</span>
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                  <p class="mb-0">
+                    Yes. All deliveries are logged in our Fortunix dashboard, which our operations team monitors in real-time. We can provide updates via WhatsApp or phone call upon request. For business clients, we offer detailed delivery reports.
+                  </p>
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button class="faq-question" type="button">
+                  <span>Do you deliver to areas outside Lagos?</span>
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                  <p class="mb-0">
+                    Currently, we focus on Lagos State to ensure the highest quality service. However, we're constantly expanding our coverage. Contact us if you have a special delivery need outside our standard service area – we may be able to accommodate.
+                  </p>
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button class="faq-question" type="button">
+                  <span>What if my package gets damaged or lost?</span>
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                  <p class="mb-0">
+                    We take great care with every delivery and have an excellent track record. In the rare event of damage or loss, please contact our operations manager immediately at ops@fortunix.com or via WhatsApp. We'll investigate and work with you to resolve the issue fairly.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -304,21 +620,18 @@
       <!-- BOOKING SECTION -->
       <section id="booking" class="py-5 bg-light">
         <div class="container">
-          <div class="row mb-4">
-            <div class="col-lg-8">
-              <h2 class="h3 fw-bold mb-2">Book a delivery</h2>
-              <p class="text-muted mb-0">
-                Fill in the details below. Our operations manager will confirm
-                price and send a rider.
-              </p>
-            </div>
+          <div class="section-header">
+            <h2 class="fw-bold">Book Your Delivery Now</h2>
+            <p class="section-subtitle">
+              Fill in the details below and our team will contact you shortly
+            </p>
           </div>
 
           <div class="row g-4">
             <!-- Form Column -->
             <div class="col-lg-7">
-              <div class="card shadow-sm border-0">
-                <div class="card-body p-4">
+              <div class="card booking-card">
+                <div class="card-body">
                   <div
                     id="bookingAlert"
                     class="alert d-none"
@@ -327,9 +640,7 @@
 
                   <form id="bookingForm" novalidate>
                     <div class="mb-3">
-                      <label for="fullName" class="form-label"
-                        >Full Name *</label
-                      >
+                      <label for="fullName" class="form-label">Full Name *</label>
                       <input
                         type="text"
                         id="fullName"
@@ -377,7 +688,7 @@
                         type="text"
                         id="packageType"
                         class="form-control"
-                        placeholder="e.g. Documents, food, electronics"
+                        placeholder="e.g. Documents, food, electronics, clothing"
                         required
                       />
                       <div class="invalid-feedback">
@@ -463,7 +774,7 @@
                       </div>
                     </div>
 
-                    <div class="mb-3">
+                    <div class="mb-4">
                       <label for="notes" class="form-label">
                         Notes for rider (optional)
                       </label>
@@ -471,83 +782,76 @@
                         id="notes"
                         class="form-control"
                         rows="2"
-                        placeholder="e.g. Call on arrival, package is fragile, etc."
+                        placeholder="e.g. Call on arrival, package is fragile, gate code is 1234, etc."
                       ></textarea>
                     </div>
 
                     <button type="submit" class="btn btn-primary w-100">
-                      Submit Booking
+                      <i class="bi bi-send"></i> Submit Booking
                     </button>
 
-                    <p class="text-muted small mt-2 mb-0">
-                      By submitting, you agree that Fortunix Logistics may call
-                      or WhatsApp you to confirm this delivery.
+                    <p class="text-muted small mt-3 mb-0 text-center">
+                      <i class="bi bi-lock"></i> By submitting, you agree that Fortunix Logistics may contact you to confirm this delivery.
                     </p>
                   </form>
                 </div>
               </div>
             </div>
 
-            <!-- Side Info Column -->
+            <!-- Info Column -->
             <div class="col-lg-5">
-              <div class="mb-4">
-                <h3 class="h5 fw-semibold mb-2">Why businesses choose us</h3>
-                <ul class="list-unstyled text-muted small mb-0">
-                  <li class="mb-2 d-flex gap-2">
-                    <i class="bi bi-check-circle text-success mt-1"></i>
-                    <span
-                      >Same-day coverage across Lagos Island &amp;
-                      Mainland</span
-                    >
-                  </li>
-                  <li class="mb-2 d-flex gap-2">
-                    <i class="bi bi-check-circle text-success mt-1"></i>
-                    <span>Trained riders with proper protective gear</span>
-                  </li>
-                  <li class="mb-2 d-flex gap-2">
-                    <i class="bi bi-check-circle text-success mt-1"></i>
-                    <span>Central control dashboard to monitor every trip</span>
-                  </li>
-                  <li class="mb-0 d-flex gap-2">
-                    <i class="bi bi-check-circle text-success mt-1"></i>
-                    <span>Friendly support from our operations manager</span>
-                  </li>
-                </ul>
-              </div>
-
-              <div class="card border-0 shadow-sm testimonials-card">
+              <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body">
-                  <div class="d-flex align-items-center gap-3 mb-3">
-                    <div class="avatar-circle">T</div>
-                    <div>
-                      <p class="mb-0 fw-semibold small">Tolu – Online Vendor</p>
-                      <p class="mb-0 text-muted small">
-                        Sells fashion items in Satellite Town
-                      </p>
-                    </div>
-                  </div>
-                  <p class="small mb-0 text-muted">
-                    “Since I started using Fortunix, my customers get their
-                    parcels faster and I don't have to chase riders all day. I
-                    just send bookings and they handle the rest.”
-                  </p>
+                  <h4 class="h5 fw-bold mb-3">
+                    <i class="bi bi-star text-warning"></i> Why Book With Us?
+                  </h4>
+                  <ul class="list-unstyled mb-0">
+                    <li class="mb-3 d-flex gap-2">
+                      <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                      <span>Same-day coverage across Lagos Island & Mainland</span>
+                    </li>
+                    <li class="mb-3 d-flex gap-2">
+                      <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                      <span>Trained riders with proper safety equipment</span>
+                    </li>
+                    <li class="mb-3 d-flex gap-2">
+                      <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                      <span>Central dashboard monitoring every delivery</span>
+                    </li>
+                    <li class="mb-0 d-flex gap-2">
+                      <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                      <span>Friendly support from our operations team</span>
+                    </li>
+                  </ul>
                 </div>
               </div>
 
-              <div class="mt-4">
-                <p class="small text-muted mb-1 fw-semibold">
-                  Need regular dispatch?
-                </p>
+              <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                  <h4 class="h6 fw-bold mb-3">
+                    <i class="bi bi-headset"></i> Need Help?
+                  </h4>
+                  <p class="small text-muted mb-3">
+                    Our operations team is ready to assist you via WhatsApp, email, or phone.
+                  </p>
+                  <div class="d-grid gap-2">
+                    <a href="https://wa.me/2348145834720" target="_blank" class="btn btn-outline-success btn-sm">
+                      <i class="bi bi-whatsapp"></i> WhatsApp: 0814 583 4720
+                    </a>
+                    <a href="mailto:ops@fortunix.com" class="btn btn-outline-primary btn-sm">
+                      <i class="bi bi-envelope"></i> ops@fortunix.com
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 p-3 bg-white rounded-3 shadow-sm">
                 <p class="small text-muted mb-2">
-                  We can set up a weekly plan for vendors, pharmacies and
-                  restaurants.
+                  <strong><i class="bi bi-building"></i> Need regular dispatch for your business?</strong>
                 </p>
-                <a
-                  href="mailto:ops@fortunix.com?subject=Vendor%20dispatch%20plan"
-                  class="small fw-semibold text-primary text-decoration-none"
-                >
-                  Email our operations manager: ops@fortunix.com
-                </a>
+                <p class="small text-muted mb-0">
+                  We offer special rates for vendors, pharmacies, and restaurants with ongoing delivery needs. Contact our ops manager to discuss a custom plan.
+                </p>
               </div>
             </div>
           </div>
@@ -556,34 +860,78 @@
     </main>
 
     <!-- FOOTER -->
-    <footer class="py-4 border-top bg-white">
+    <footer>
       <div class="container">
-        <div
-          class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-muted"
-        >
-          <div>
-            &copy; <span id="year"></span> Fortunix Logistics. All rights
-            reserved.
+        <div class="row g-4">
+          <div class="col-md-4">
+            <h4>Fortunix Logistics</h4>
+            <p class="text-muted">
+              Fast, reliable delivery service across Lagos. From Satellite Town to every corner of the city, we ride with pride.
+            </p>
+            <div class="d-flex gap-2">
+              <a href="https://wa.me/2348145834720" target="_blank" class="social-link">
+                <i class="bi bi-whatsapp"></i>
+              </a>
+              <a href="mailto:ops@fortunix.com" class="social-link">
+                <i class="bi bi-envelope"></i>
+              </a>
+              <a href="tel:+2348145834720" class="social-link">
+                <i class="bi bi-telephone"></i>
+              </a>
+            </div>
           </div>
-          <div class="d-flex flex-wrap gap-3">
-            <span><i class="bi bi-geo-alt"></i> Satellite Town, Lagos</span>
-            <a
-              href="https://wa.me/YOUR_WHATSAPP_NUMBER"
-              target="_blank"
-              class="text-muted text-decoration-none"
-            >
-              <i class="bi bi-whatsapp"></i> WhatsApp
-            </a>
-            <a
-              href="mailto:ops@fortunix.com"
-              class="text-muted text-decoration-none"
-            >
-              <i class="bi bi-envelope"></i> ops@fortunix.com
-            </a>
+
+          <div class="col-md-4">
+            <h4>Quick Links</h4>
+            <ul class="list-unstyled">
+              <li class="mb-2"><a href="#why-choose">Why Choose Us</a></li>
+              <li class="mb-2"><a href="#service-areas">Service Areas</a></li>
+              <li class="mb-2"><a href="#how-it-works">How It Works</a></li>
+              <li class="mb-2"><a href="#who-we-serve">Who We Serve</a></li>
+              <li class="mb-2"><a href="#faq">FAQ</a></li>
+              <li class="mb-2"><a href="#booking">Book Delivery</a></li>
+            </ul>
           </div>
+
+          <div class="col-md-4">
+            <h4>Contact Us</h4>
+            <ul class="list-unstyled">
+              <li class="mb-2">
+                <i class="bi bi-geo-alt"></i> Satellite Town, Lagos, Nigeria
+              </li>
+              <li class="mb-2">
+                <a href="tel:+2348145834720">
+                  <i class="bi bi-telephone"></i> 0814 583 4720
+                </a>
+              </li>
+              <li class="mb-2">
+                <a href="https://wa.me/2348145834720" target="_blank">
+                  <i class="bi bi-whatsapp"></i> WhatsApp Chat
+                </a>
+              </li>
+              <li class="mb-2">
+                <a href="mailto:ops@fortunix.com">
+                  <i class="bi bi-envelope"></i> ops@fortunix.com
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-divider"></div>
+
+        <div class="text-center">
+          <p class="small text-muted mb-0">
+            &copy; <span id="year"></span> Fortunix Logistics. All rights reserved. | We Ride With Pride
+          </p>
         </div>
       </div>
     </footer>
+
+    <!-- Scroll to Top Button -->
+    <div class="scroll-to-top" id="scrollToTop">
+      <i class="bi bi-arrow-up"></i>
+    </div>
 
     <!-- Bootstrap JS -->
     <script
@@ -592,7 +940,7 @@
       crossorigin="anonymous"
     ></script>
 
-    <!-- Booking logic (already wired to Fortunix API) -->
+    <!-- Custom JavaScript -->
     <script src="script.js"></script>
   </body>
 </html>

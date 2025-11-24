@@ -7,15 +7,141 @@
 const API_ENDPOINT = "/api/public/bookings";
 
 // Contact details for notifications
-// TODO: replace with your actual details
 const OPS_EMAIL = "ops@fortunix.com";
-const WHATSAPP_NUMBER = "2348000000000"; // e.g. 234813xxxxxxx (no leading 0)
+const WHATSAPP_NUMBER = "2348145834720"; // Nigeria WhatsApp format
+
+// ===============================
+// SMOOTH SCROLLING & NAVBAR ACTIVE STATES
+// ===============================
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Set current year in footer
   const yearSpan = document.getElementById("year");
   if (yearSpan) {
     yearSpan.textContent = new Date().getFullYear();
   }
+
+  // ========== SMOOTH SCROLLING ==========
+  // All navigation links with hash anchors
+  const navLinks = document.querySelectorAll('a[href^="#"]');
+  navLinks.forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const href = link.getAttribute("href");
+      if (href === "#" || href === "#top") {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      const targetId = href.substring(1);
+      const targetElement = document.getElementById(targetId);
+
+      if (targetElement) {
+        e.preventDefault();
+        targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  });
+
+  // ========== STICKY NAVBAR SHADOW ON SCROLL ==========
+  const navbar = document.getElementById("mainNavbar");
+  let lastScrollTop = 0;
+
+  window.addEventListener("scroll", () => {
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+    // Add shadow when scrolled
+    if (scrollTop > 50) {
+      navbar.classList.add("scrolled");
+    } else {
+      navbar.classList.remove("scrolled");
+    }
+
+    lastScrollTop = scrollTop;
+  });
+
+  // ========== ACTIVE NAVBAR LINK HIGHLIGHTING ==========
+  // Use Intersection Observer to highlight active section
+  const sections = document.querySelectorAll("section[id]");
+  const navItems = document.querySelectorAll(".nav-link");
+
+  const observerOptions = {
+    root: null,
+    rootMargin: "-20% 0px -70% 0px", // Trigger when section is in middle of viewport
+    threshold: 0,
+  };
+
+  const observerCallback = (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const sectionId = entry.target.getAttribute("id");
+
+        // Remove active class from all nav links
+        navItems.forEach((item) => {
+          item.classList.remove("active");
+        });
+
+        // Add active class to corresponding nav link
+        const activeLink = document.querySelector(
+          `.nav-link[href="#${sectionId}"]`,
+        );
+        if (activeLink) {
+          activeLink.classList.add("active");
+        }
+      }
+    });
+  };
+
+  const observer = new IntersectionObserver(observerCallback, observerOptions);
+
+  sections.forEach((section) => {
+    observer.observe(section);
+  });
+
+  // ========== FAQ ACCORDION ==========
+  const faqQuestions = document.querySelectorAll(".faq-question");
+
+  faqQuestions.forEach((question) => {
+    question.addEventListener("click", () => {
+      const answer = question.nextElementSibling;
+      const isOpen = answer.classList.contains("show");
+
+      // Close all other FAQs
+      document.querySelectorAll(".faq-answer").forEach((item) => {
+        item.classList.remove("show");
+      });
+      document.querySelectorAll(".faq-question").forEach((item) => {
+        item.classList.remove("active");
+      });
+
+      // Toggle current FAQ
+      if (!isOpen) {
+        answer.classList.add("show");
+        question.classList.add("active");
+      }
+    });
+  });
+
+  // ========== SCROLL TO TOP BUTTON ==========
+  const scrollToTopBtn = document.getElementById("scrollToTop");
+
+  if (scrollToTopBtn) {
+    window.addEventListener("scroll", () => {
+      if (window.pageYOffset > 400) {
+        scrollToTopBtn.classList.add("visible");
+      } else {
+        scrollToTopBtn.classList.remove("visible");
+      }
+    });
+
+    scrollToTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  // ===============================
+  // BOOKING FORM LOGIC (DO NOT MODIFY)
+  // ===============================
 
   const bookingForm = document.getElementById("bookingForm");
   const bookingAlert = document.getElementById("bookingAlert");
@@ -30,6 +156,9 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!submitBtn) {
     submitBtn = bookingForm.querySelector('button[type="submit"]');
   }
+
+  // Capture the original button HTML to restore it after submission
+  const originalButtonHTML = submitBtn ? submitBtn.innerHTML : "";
 
   console.log("[Fortunix Website] Script loaded. API:", API_ENDPOINT);
 
@@ -157,7 +286,8 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "Sending...";
+        submitBtn.innerHTML =
+          '<span class="spinner-border spinner-border-sm me-2"></span> Sending...';
       }
 
       const res = await fetch(API_ENDPOINT, {
@@ -196,14 +326,20 @@ document.addEventListener("DOMContentLoaded", () => {
       setAlert(
         "success",
         `
-          <strong>Thank you!</strong> Your booking has been sent to Fortunix. Our team will contact you shortly to confirm.<br /><br />
-          <div class="d-flex flex-wrap gap-2">
-            <a href="${whatsappLink}" target="_blank" class="btn btn-success btn-sm">
-              Notify us on WhatsApp
-            </a>
-            <a href="${mailtoLink}" class="btn btn-outline-secondary btn-sm">
-              Send Email Notification
-            </a>
+          <div class="d-flex align-items-start gap-3">
+            <i class="bi bi-check-circle-fill text-success fs-3"></i>
+            <div>
+              <strong class="d-block mb-2">Booking Submitted Successfully!</strong>
+              <p class="mb-3">Thank you! Your booking has been sent to Fortunix. Our operations team will contact you shortly to confirm details and pricing.</p>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="${whatsappLink}" target="_blank" class="btn btn-success btn-sm">
+                  <i class="bi bi-whatsapp"></i> Notify via WhatsApp
+                </a>
+                <a href="${mailtoLink}" class="btn btn-outline-secondary btn-sm">
+                  <i class="bi bi-envelope"></i> Send Email
+                </a>
+              </div>
+            </div>
           </div>
         `,
       );
@@ -213,12 +349,23 @@ document.addEventListener("DOMContentLoaded", () => {
       console.error("Booking submission error:", err);
       setAlert(
         "error",
-        "<strong>Sorry!</strong> We couldn't submit your booking right now. Please try again shortly or contact us directly.",
+        `
+          <div class="d-flex align-items-start gap-3">
+            <i class="bi bi-exclamation-triangle-fill text-danger fs-3"></i>
+            <div>
+              <strong class="d-block mb-2">Submission Failed</strong>
+              <p class="mb-2">We couldn't submit your booking right now. Please try again or contact us directly.</p>
+              <a href="https://wa.me/${WHATSAPP_NUMBER}" target="_blank" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-whatsapp"></i> Contact Us on WhatsApp
+              </a>
+            </div>
+          </div>
+        `,
       );
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.textContent = "Submit Booking";
+        submitBtn.innerHTML = originalButtonHTML;
       }
     }
   });
