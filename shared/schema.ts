@@ -91,12 +91,23 @@ export const insertOrderSchema = z.object({
   riderId: z.string().nullable(),
 });
 
+// Public booking schema (for website form - no deliveryFee or riderId required)
+export const publicBookingSchema = z.object({
+  customerName: z.string().min(1, "Customer name is required"),
+  customerPhone: z.string().min(1, "Customer phone is required"),
+  pickupAddress: z.string().min(1, "Pickup address is required"),
+  dropoffAddress: z.string().min(1, "Drop-off address is required"),
+  packageDescription: z.string().min(1, "Package description is required"),
+  paymentMethod: z.enum(["cash", "transfer", "pos"]),
+});
+
 export const updateOrderSchema = z.object({
   status: z.enum(["pending", "assigned", "in_transit", "delivered", "cancelled"]).optional(),
   riderId: z.string().nullable().optional(),
 });
 
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
+export type PublicBooking = z.infer<typeof publicBookingSchema>;
 export type UpdateOrder = z.infer<typeof updateOrderSchema>;
 
 // Activity Log Schema

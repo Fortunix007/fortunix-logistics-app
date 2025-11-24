@@ -1,0 +1,266 @@
+I need help fixing the routing for my production app so my custom domains show the correct pages.
+1. Current situation
+
+
+Repl name: DispatchFlow (Node/Express backend + React/Vite dashboard + static website).
+
+
+There is a static marketing/booking website in
+client/src/website/index.html with styles.css and script.js in the same folder.
+
+
+There is also a React/Vite dashboard (login page, orders, riders, etc.) that is currently being served as the main app.
+
+
+The Express server file is server/index.ts.
+
+
+2. Problem
+Right now, these URLs all end up on the dashboard login page:
+
+
+https://fortunixlogistics.com
+
+
+https://www.fortunixlogistics.com
+
+
+https://dashboard.fortunixlogistics.com
+
+
+The only way to see the marketing site is by going to:
+
+
+https://fortunixlogistics.com/website
+
+
+I want the marketing site to be the default public site at the root domain, NOT the dashboard login.
+3. Desired behaviour
+Assume DNS + SSL are already set up and pointing to this Repl. Your job is to fix the routing inside the app, not DNS.
+I want the routing to work like this:
+
+
+Public marketing site
+
+
+https://fortunixlogistics.com
+
+
+https://www.fortunixlogistics.com
+
+
+Both should serve the static website from client/src/website/index.html.
+
+
+You can keep the folder name as website, but the user should NOT see /website in the URL – just /.
+
+
+
+
+Internal ops dashboard
+
+
+https://dashboard.fortunixlogistics.com should show the React/Vite dashboard login page (the current login UI).
+
+
+Any dashboard routes (e.g. /dashboard, /dashboard/*) should still work with the React app.
+
+
+
+
+API
+
+
+All existing APIs must stay exactly the same, especially:
+
+
+POST /api/public/bookings (booking form endpoint)
+
+
+
+
+Do not change request bodies, response shapes, or any existing handlers.
+
+
+
+
+Important constraints
+
+
+Do NOT break the booking form in the website:
+
+
+Keep all id and name attributes in index.html that script.js or the backend depends on.
+
+
+The form in client/src/website/index.html should still submit correctly to the API.
+
+
+
+
+Keep logging and error handling working.
+
+
+Server must still listen on process.env.PORT and 0.0.0.0 for Replit.
+
+
+
+
+4. How to implement the fix
+Please do the following in server/index.ts (and any other necessary server files):
+
+
+Serve the static website at the root /
+
+
+Currently the website is mounted at /website using something like:
+app.use("/website", express.static(path.join(__dirname, "../client/src/website")));
+
+
+Change this so the website is served at the root:
+app.use(
+  express.static(path.join(__dirname, "../client/src/website"))
+);
+
+
+
+Make sure the main route / returns client/src/website/index.html.
+If needed, add:
+app.get("/", (_req, res) => {
+  res.sendFile(path.join(__dirname, "../client/src/website/index.html"));
+});
+
+
+
+
+
+Mount the React dashboard under a separate path
+
+
+The dashboard should NOT take over /.
+
+
+Mount the React/Vite static build under a path like /dashboard:
+
+
+For example, if there is a build folder for the dashboard (e.g. client/dist or similar), mount it as:
+app.use(
+  "/dashboard",
+  express.static(path.join(__dirname, "../client/dist"))
+);
+
+
+
+
+
+Add a catch-all route for the dashboard SPA:
+app.get("/dashboard/*", (_req, res) => {
+  res.sendFile(path.join(__dirname, "../client/dist/index.html"));
+});
+
+
+
+Ensure this dashboard mounting happens after the website static middleware and after API routes, so /api/... is not intercepted.
+
+
+
+
+Keep API routes and bookings working
+
+
+Confirm that /api/public/bookings still receives POST requests from the form on the website.
+
+
+Do not change the API handler code or the path – just make sure the frontend still calls the same endpoint.
+
+
+
+
+Support subdomains via routing
+
+
+Replit/Node only sees the incoming path, not which subdomain, but that’s OK:
+
+
+fortunixlogistics.com and www.fortunixlogistics.com will both hit this Repl and see / → website.
+
+
+dashboard.fortunixlogistics.com will also hit this Repl, but the browser will request /, so:
+
+
+Add a small middleware that redirects dashboard.* hostnames to /dashboard:
+app.use((req, res, next) => {
+  const host = req.headers.host || "";
+  if (host.startsWith("dashboard.")) {
+    if (!req.url.startsWith("/dashboard")) {
+      return res.redirect(301, "/dashboard");
+    }
+  }
+  next();
+});
+
+
+
+
+
+Put this middleware before static handlers.
+
+
+
+
+
+
+Order of middleware
+
+
+High-level order should be:
+
+
+Body parsers + logging
+
+
+Host-based redirect for dashboard.* → /dashboard
+
+
+API routes (/api/...)
+
+
+Static website for / (client/src/website)
+
+
+Dashboard static for /dashboard (client/dist or equivalent)
+
+
+Error handler
+
+
+
+
+
+
+5. Verification checklist
+After implementing, please:
+
+
+Run the app and confirm locally (or via Replit preview) that:
+
+
+/ shows the marketing/booking site.
+
+
+/dashboard shows the React login page.
+
+
+The booking form still submits and shows success/error messages as before.
+
+
+
+
+Explain briefly in comments what changed in server/index.ts so I can understand the routing logic.
+
+
+Do NOT modify any DNS/Cloudflare settings – only code inside this Repl.
+
+
+
+Please now inspect the current routing code, implement the changes above, and update all necessary files so the domains behave correctly once DNS and SSL are already pointed at this Repl.

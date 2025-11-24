@@ -2,6 +2,8 @@ import express, { Request, Response, NextFunction } from "express";
 import path from "path";
 import { fileURLToPath } from "url";
 
+import cors from "cors";
+
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
@@ -18,10 +20,24 @@ declare module "http" {
 }
 
 // -------------------------------------------------------------
+// CORS – allow the public website to call the API
+// -------------------------------------------------------------
+app.use(
+  cors({
+    origin: [
+      "https://fortunixlogistics.com",
+      "https://www.fortunixlogistics.com",
+    ],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
+
+// -------------------------------------------------------------
 // BODY PARSING
 // -------------------------------------------------------------
 
-// Parse JSON and capture raw body for webhook compatibility
+// Parse JSON and capture raw body
 app.use(
   express.json({
     verify: (req, _res, buf) => {
@@ -30,18 +46,34 @@ app.use(
   }),
 );
 
-// Parse URL-encoded data
 app.use(express.urlencoded({ extended: false }));
 
 // -------------------------------------------------------------
-// REQUEST LOGGING (helps debug bookings not showing on dashboard)
+// SUBDOMAIN REDIRECT MIDDLEWARE
+// Redirect dashboard.* subdomain to /dashboard path
+// -------------------------------------------------------------
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const host = req.headers.host || "";
+  
+  // If accessing from dashboard subdomain and not already on /dashboard path
+  if (host.startsWith("dashboard.")) {
+    if (!req.url.startsWith("/dashboard") && !req.url.startsWith("/api")) {
+      log(`[REDIRECT] ${host}${req.url} → /dashboard`);
+      return res.redirect(301, "/dashboard");
+    }
+  }
+  next();
+});
+
+// -------------------------------------------------------------
+// REQUEST LOGGING
 // -------------------------------------------------------------
 app.use((req: Request, _res: Response, next: NextFunction) => {
   log(`[HTTP] ${req.method} ${req.url}`);
   next();
 });
 
-// Extra focused log for booking API hits
+// Focused log for public booking API
 app.use(
   "/api/public/bookings",
   (req: Request, _res: Response, next: NextFunction) => {
@@ -50,44 +82,50 @@ app.use(
   },
 );
 
-// -------------------------------------------------------------------
-// PUBLIC WEBSITE AT ROOT DOMAIN
-// -------------------------------------------------------------------
-// Files live in: client/src/website
-// Behaviour:
-// - fortunixlogistics.com and www.fortunixlogistics.com -> PUBLIC WEBSITE
-// - dashboard.fortunixlogistics.com -> SKIP website, let React/Vite handle
-// -------------------------------------------------------------------
-
-const publicWebsitePath = path.join(__dirname, "../client/src/website");
-const publicStatic = express.static(publicWebsitePath);
-
-// Host-aware static website middleware
-app.use((req: Request, res: Response, next: NextFunction) => {
-  const host = (req.headers.host || "").toLowerCase();
-
-  // If the request is for the dashboard subdomain, do NOT serve the public site
-  if (host.startsWith("dashboard.")) {
-    return next();
-  }
-
-  // For fortunixlogistics.com, www.fortunixlogistics.com, etc.,
-  // try to serve the public site (index.html, assets, etc.)
-  return publicStatic(req, res, next);
-});
-
-log(
-  "🌐 Public website served at root for fortunixlogistics.com and www.fortunixlogistics.com",
-);
-
-// -------------------------------------------------------------------
-// API ROUTES + DASHBOARD (React/Vite client)
-// -------------------------------------------------------------------
+// -------------------------------------------------------------
+// MAIN BOOTSTRAP – API + Website + Dashboard
+// -------------------------------------------------------------
 
 (async () => {
+  // Register all API routes (auth, orders, riders, performance, activity, settings)
   const server = await registerRoutes(app);
 
-  // Global error handler
+  // -------------------------------------------------------------
+  // STATIC WEBSITE (Public Marketing Site)
+  // Serve at root for fortunixlogistics.com and www.fortunixlogistics.com
+  // -------------------------------------------------------------
+  const websitePath = path.join(__dirname, "../client/src/website");
+  
+  // Serve static assets (CSS, JS, images) from website folder at root
+  // This handles /styles.css, /script.js, /images/*, etc.
+  app.use((req, res, next) => {
+    // Only handle non-dashboard, non-API requests
+    if (!req.url.startsWith("/dashboard") && !req.url.startsWith("/api") && !req.url.startsWith("/@")) {
+      return express.static(websitePath)(req, res, next);
+    }
+    next();
+  });
+  
+  // Serve index.html for root path explicitly
+  app.get("/", (_req, res) => {
+    log(`[WEBSITE] Serving marketing site index.html`);
+    res.sendFile(path.join(websitePath, "index.html"));
+  });
+
+  // -------------------------------------------------------------
+  // DASHBOARD (React/Vite SPA)
+  // Mount under /dashboard for dashboard.fortunixlogistics.com
+  // -------------------------------------------------------------
+  if (app.get("env") === "development") {
+    await setupVite(app, server);
+  } else {
+    // Serves the built React SPA under `/dashboard`
+    serveStatic(app);
+  }
+
+  // -------------------------------------------------------------
+  // GLOBAL ERROR HANDLER (Must be last)
+  // -------------------------------------------------------------
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
     log(`[ERROR] ${status} - ${err.message || "Internal Server Error"}`);
@@ -96,26 +134,6 @@ log(
       .json({ message: err.message || "Internal Server Error" });
   });
 
-  // -------------------------------------------------------------------
-  // React/Vite client (Dashboard)
-  // -------------------------------------------------------------------
-  // For any requests that are NOT:
-  // - static public website files
-  // - API routes
-  // this will serve the React app (used for dashboard).
-  //
-  // On dashboard.fortunixlogistics.com, '/' will hit this React app
-  // because the public-site middleware above is skipped for that host.
-  // -------------------------------------------------------------------
-  if (app.get("env") === "development") {
-    await setupVite(app, server);
-  } else {
-    serveStatic(app);
-  }
-
-  // -------------------------------------------------------------------
-  // SERVER LISTEN (Replit requirement: use PORT env var)
-  // -------------------------------------------------------------------
   const port = parseInt(process.env.PORT || "5000", 10);
 
   server.listen(
@@ -126,11 +144,9 @@ log(
     },
     () => {
       log(`🚀 Server running on port ${port}`);
-      log(`🌐 Public website available at root (/)`);
-      log(
-        `🔐 Dashboard served by React/Vite (e.g. /dashboard or dashboard subdomain)`,
-      );
-      log(`📦 Booking API expected at /api/public/bookings`);
+      log(`🌐 Marketing website at root (/)`);
+      log(`🔐 Dashboard SPA at /dashboard`);
+      log(`📦 Booking API at /api/public/bookings`);
     },
   );
 })();

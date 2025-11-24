@@ -6,10 +6,12 @@ import bcrypt from "bcryptjs";
 import {
   loginSchema,
   insertOrderSchema,
+  publicBookingSchema,
   updateOrderSchema,
   updateSettingsSchema,
   type User,
   type UserPublic,
+  type InsertOrder,
 } from "@shared/schema";
 
 const JWT_SECRET =
@@ -103,12 +105,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ---------------------------------------------------------------------------
   app.post("/api/public/bookings", async (req, res) => {
     try {
-      // The website's script.js already sends a payload shaped like InsertOrder
-      const orderData = insertOrderSchema.parse(req.body);
+      // Parse public booking data (no deliveryFee or riderId required)
+      const bookingData = publicBookingSchema.parse(req.body);
 
-      // Force safe defaults (in case someone tinkers with the form)
-      const cleanOrderData = {
-        ...orderData,
+      // Add backend-controlled fields
+      const cleanOrderData: InsertOrder = {
+        ...bookingData,
         deliveryFee: 0, // You can update this later from dashboard
         status: "pending" as const,
         riderId: null,
