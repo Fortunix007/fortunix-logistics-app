@@ -127,7 +127,9 @@ app.use(
       log(`⚠️  Warning: Build directory not found at ${distPath}`);
       log(`⚠️  Run 'npm run build' to create production build`);
     } else {
-      // Serve static assets for dashboard (JS, CSS, images)
+      // Serve static assets (JS, CSS, images) from build directory
+      // Assets need to be accessible at /assets/* for the built HTML
+      app.use("/assets", express.static(path.join(distPath, "assets")));
       app.use("/dashboard", express.static(distPath));
       
       // Serve React app for all dashboard routes
@@ -136,7 +138,7 @@ app.use(
       });
       
       // Also serve React app for other dashboard-related routes
-      app.get(["/login", "/orders", "/activity", "/settings", "/rider-dashboard", "/performance"], (_req, res) => {
+      app.get(["/login", "/orders", "/activity", "/settings", "/rider-dashboard", "/performance", "/rider-performance"], (_req, res) => {
         res.sendFile(path.join(distPath, "index.html"));
       });
       
