@@ -3,13 +3,52 @@
 ## Overview
 Professional delivery management platform for Fortunix Logistics, a Nigerian dispatch company based in Satellite Town, Lagos. The system enables efficient order tracking, rider management, and logistics operations.
 
+## Multi-Domain Deployment Architecture
+
+The application serves **two distinct frontends** from a single Node.js server:
+
+### 1. Public Marketing Website
+- **Domains**: `fortunixlogistics.com`, `www.fortunixlogistics.com`
+- **Path**: Root `/`
+- **Technology**: Static HTML/CSS/JavaScript
+- **Location**: `client/src/website/`
+- **Features**: Company information, service details, public booking form
+
+### 2. Internal Operations Dashboard
+- **Domain**: `dashboard.fortunixlogistics.com` (redirects to `/dashboard`)
+- **Path**: `/dashboard`, `/login`, `/orders`, `/activity`, etc.
+- **Technology**: React SPA with TypeScript, Tailwind CSS, Shadcn UI
+- **Location**: `client/src/` (Vite build)
+- **Features**: Order management, rider tracking, analytics, settings
+
+### Routing Logic
+```
+fortunixlogistics.com/                    → Static marketing website
+fortunixlogistics.com/dashboard           → React dashboard SPA
+dashboard.fortunixlogistics.com/          → 301 redirect to /dashboard
+dashboard.fortunixlogistics.com/orders    → React dashboard (orders page)
+*/api/public/bookings                     → Public booking API (all domains)
+*/api/* (authenticated)                   → Protected API endpoints
+```
+
+### Middleware Order
+1. **Body Parsers & Logging** - Request parsing and logging
+2. **Subdomain Redirect** - `dashboard.*` → `/dashboard`
+3. **API Routes** - All `/api/*` endpoints
+4. **Static Website** - Serves marketing site at root (excludes /dashboard, /api, /@vite paths)
+5. **React Dashboard** - Vite dev server or static build (catch-all for remaining paths)
+6. **Error Handler** - Global error handling (always last)
+
 ## Project Structure
 
 ### Frontend (`client/`)
-- **Framework**: React with TypeScript, Tailwind CSS, Shadcn UI
-- **Routing**: Wouter for client-side routing
-- **State Management**: TanStack Query (React Query) for server state
-- **Authentication**: JWT-based with local storage persistence
+- **React Dashboard**: React with TypeScript, Tailwind CSS, Shadcn UI
+  - Routing: Wouter for client-side routing
+  - State Management: TanStack Query (React Query) for server state
+  - Authentication: JWT-based with local storage persistence
+- **Static Website**: Bootstrap-based marketing site with booking form
+  - Location: `client/src/website/`
+  - Files: index.html, styles.css, script.js, images/
 
 ### Backend (`server/`)
 - **Framework**: Express.js with TypeScript
@@ -18,6 +57,8 @@ Professional delivery management platform for Fortunix Logistics, a Nigerian dis
 
 ### Shared (`shared/`)
 - **Schema**: Centralized TypeScript interfaces and Zod validation schemas
+  - `insertOrderSchema` - For dashboard order creation (requires deliveryFee, riderId)
+  - `publicBookingSchema` - For website booking form (deliveryFee and riderId auto-populated)
 
 ## User Roles
 
@@ -214,6 +255,15 @@ This multi-layer defense prevents:
 - **Rider 2**: rider2@fortunix.com / Rider123
 
 ## Recent Changes
+
+### November 24, 2025 - Multi-Domain Routing Implementation
+- Implemented subdomain redirect middleware for dashboard.fortunixlogistics.com
+- Configured static marketing website to serve at root path (/)
+- React dashboard now accessible at /dashboard path
+- Created separate publicBookingSchema for website form submissions
+- Fixed booking API to work without requiring deliveryFee/riderId from frontend
+- Reorganized middleware stack for proper routing precedence
+- Received architect approval confirming correct multi-site deployment
 
 ### November 18, 2025 - Security Hardening Complete
 - Implemented comprehensive role-based authorization across all backend endpoints
