@@ -12,6 +12,7 @@ import {
   type User,
   type UserPublic,
   type InsertOrder,
+  type Order,
 } from "@shared/schema";
 
 const JWT_SECRET =
@@ -61,6 +62,44 @@ function requireRole(...roles: string[]) {
     }
     next();
   };
+}
+
+// Customer notification helper
+async function notifyCustomerStatusChange(
+  previousOrder: Order,
+  updatedOrder: Order,
+): Promise<void> {
+  // Only notify if status actually changed
+  if (previousOrder.status === updatedOrder.status) {
+    return;
+  }
+
+  // Define notification messages for each status
+  const statusMessages: Record<string, string> = {
+    assigned: `Good news! Your package (Order #${updatedOrder.orderNumber}) has been COLLECTED by our rider and is being prepared for delivery. We'll notify you when it's on the way.`,
+    in_transit: `Your package (Order #${updatedOrder.orderNumber}) is now IN TRANSIT! Our rider is on the way to deliver it to ${updatedOrder.dropoffAddress.split(",")[0]}.`,
+    delivered: `Success! Your package (Order #${updatedOrder.orderNumber}) has been DELIVERED. Thank you for choosing Fortunix Logistics. We Ride With Pride!`,
+  };
+
+  // Check if we should send a notification for this status
+  const message = statusMessages[updatedOrder.status];
+  if (!message) {
+    return; // No notification needed for "pending" or "cancelled"
+  }
+
+  // Log the notification (in production, this would call SMS/WhatsApp API)
+  console.log("📲 CUSTOMER NOTIFICATION:");
+  console.log(`   To: ${updatedOrder.customerPhone}`);
+  console.log(`   Customer: ${updatedOrder.customerName}`);
+  console.log(`   Status: ${updatedOrder.status.toUpperCase()}`);
+  console.log(`   Message: ${message}`);
+  console.log("---");
+
+  // TODO: In production, integrate with SMS/WhatsApp API here
+  // Example:
+  // await sendSMS(updatedOrder.customerPhone, message);
+  // or
+  // await sendWhatsAppMessage(updatedOrder.customerPhone, message);
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -294,6 +333,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (!order) {
           return res.status(404).json({ message: "Order not found" });
         }
+
+        // Notify customer if status changed
+        await notifyCustomerStatusChange(existingOrder, order);
 
         if (req.user) {
           let action = "";
