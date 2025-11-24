@@ -312,11 +312,17 @@ h3 {
   margin-bottom: var(--space-lg);
 }
 
+/* HERO IMAGE - BLENDED & DYNAMIC DESIGN */
 .hero-image-wrapper {
   position: relative;
-  border-radius: var(--radius-lg);
+  height: 600px;
   overflow: visible;
-  transition: transform 0.4s ease;
+}
+
+.hero-image-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
   animation: floatHero 6s ease-in-out infinite;
 }
 
@@ -325,26 +331,182 @@ h3 {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-15px);
+    transform: translateY(-20px);
   }
 }
 
-.hero-image-wrapper:hover {
-  animation-play-state: paused;
-  transform: scale(1.05);
-}
-
 .hero-main-img {
-  width: 100%;
+  width: 110%;
   height: auto;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 20px 60px rgba(0, 82, 204, 0.3));
-  transition: filter 0.3s ease;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 30px 80px rgba(0, 82, 204, 0.25));
+  mask-image: radial-gradient(ellipse 90% 100% at 50% 50%, black 60%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 100% at 50% 50%, black 60%, transparent 100%);
 }
 
-.hero-image-wrapper:hover .hero-main-img {
-  filter: drop-shadow(0 25px 70px rgba(0, 82, 204, 0.4));
+/* Gradient blend overlay - makes image fade into background */
+.hero-gradient-blend {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(76, 154, 255, 0.3) 80%, rgba(76, 154, 255, 0.6) 100%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Decorative geometric shapes for character */
+.hero-shape {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero-circle-1 {
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 139, 0, 0.15) 0%, transparent 70%);
+  top: -50px;
+  right: -80px;
+  animation: pulse 4s ease-in-out infinite;
+}
+
+.hero-circle-2 {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(76, 154, 255, 0.2) 0%, transparent 70%);
+  bottom: 50px;
+  left: -50px;
+  animation: pulse 5s ease-in-out infinite 1s;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+/* Speed lines for motion effect */
+.hero-line-1,
+.hero-line-2,
+.hero-line-3 {
+  height: 4px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 139, 0, 0.6) 50%, transparent 100%);
+  border-radius: 2px;
+  animation: speedLine 3s ease-in-out infinite;
+}
+
+.hero-line-1 {
+  width: 150px;
+  top: 20%;
+  right: 10%;
+  animation-delay: 0s;
+}
+
+.hero-line-2 {
+  width: 100px;
+  top: 40%;
+  right: 5%;
+  animation-delay: 0.5s;
+}
+
+.hero-line-3 {
+  width: 120px;
+  top: 60%;
+  right: 15%;
+  animation-delay: 1s;
+}
+
+@keyframes speedLine {
+  0%, 100% {
+    transform: translateX(0) scaleX(1);
+    opacity: 0;
+  }
+  50% {
+    transform: translateX(-30px) scaleX(1.2);
+    opacity: 0.8;
+  }
+}
+
+/* Floating stat badges */
+.hero-floating-badge {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 40px rgba(0, 82, 204, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  z-index: 5;
+  border: 2px solid rgba(76, 154, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.hero-floating-badge:hover {
+  transform: translateY(-5px) scale(1.05);
+  box-shadow: 0 15px 50px rgba(0, 82, 204, 0.25);
+  border-color: var(--color-primary-light);
+}
+
+.badge-1 {
+  top: 15%;
+  left: -30px;
+  animation: floatBadge 4s ease-in-out infinite;
+}
+
+.badge-2 {
+  bottom: 20%;
+  right: -40px;
+  animation: floatBadge 4s ease-in-out infinite 2s;
+}
+
+@keyframes floatBadge {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+}
+
+.hero-floating-badge .badge-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.hero-floating-badge .badge-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.hero-floating-badge .badge-text strong {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1;
+}
+
+.hero-floating-badge .badge-text span {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .hero-feature-badge {
