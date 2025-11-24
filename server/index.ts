@@ -1,6 +1,7 @@
 import express, { Request, Response, NextFunction } from "express";
 import path from "path";
 import { fileURLToPath } from "url";
+import fs from "fs";
 
 import cors from "cors";
 
@@ -119,8 +120,28 @@ app.use(
   if (app.get("env") === "development") {
     await setupVite(app, server);
   } else {
-    // Serves the built React SPA under `/dashboard`
-    serveStatic(app);
+    // In production, serve the built React SPA for dashboard routes only
+    const distPath = path.join(__dirname, "public");
+    
+    if (!fs.existsSync(distPath)) {
+      log(`⚠️  Warning: Build directory not found at ${distPath}`);
+      log(`⚠️  Run 'npm run build' to create production build`);
+    } else {
+      // Serve static assets for dashboard (JS, CSS, images)
+      app.use("/dashboard", express.static(distPath));
+      
+      // Serve React app for all dashboard routes
+      app.get("/dashboard*", (_req, res) => {
+        res.sendFile(path.join(distPath, "index.html"));
+      });
+      
+      // Also serve React app for other dashboard-related routes
+      app.get(["/login", "/orders", "/activity", "/settings", "/rider-dashboard", "/performance"], (_req, res) => {
+        res.sendFile(path.join(distPath, "index.html"));
+      });
+      
+      log(`📱 Dashboard React app served from ${distPath}`);
+    }
   }
 
   // -------------------------------------------------------------

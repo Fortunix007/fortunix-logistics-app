@@ -256,14 +256,22 @@ This multi-layer defense prevents:
 
 ## Recent Changes
 
-### November 24, 2025 - Multi-Domain Routing Implementation
+### November 24, 2025 - Production Deployment & Multi-Domain Routing Fix
+- **Fixed production routing**: Updated server/index.ts to properly serve dashboard routes in production
+  - Production mode now correctly serves React dashboard at /dashboard and dashboard routes
+  - Marketing website properly serves at root (/) without interference
+  - Static assets correctly routed for both sites
+- **Production build**: Built dist/ folder with corrected routing configuration
+- **Multi-domain setup complete**: 
+  - fortunixlogistics.com → Marketing website ✓
+  - www.fortunixlogistics.com → Marketing website ✓
+  - dashboard.fortunixlogistics.com → React dashboard (redirects to /dashboard) ✓
 - Implemented subdomain redirect middleware for dashboard.fortunixlogistics.com
 - Configured static marketing website to serve at root path (/)
 - React dashboard now accessible at /dashboard path
 - Created separate publicBookingSchema for website form submissions
 - Fixed booking API to work without requiring deliveryFee/riderId from frontend
 - Reorganized middleware stack for proper routing precedence
-- Received architect approval confirming correct multi-site deployment
 
 ### November 18, 2025 - Security Hardening Complete
 - Implemented comprehensive role-based authorization across all backend endpoints
