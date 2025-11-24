@@ -1,0 +1,300 @@
+This is a continuation of my previous request where I asked you to fix the routing so that:
+
+
+The public website is served at the root (/)
+
+
+The dashboard and login are served separately
+
+
+The booking API /api/public/bookings still works
+
+
+Now I have an upgraded public website that was built in a separate static Replit app, and I want to integrate that new design into this app DispatchFlow, so that:
+
+When users go to https://fortunixlogistics.com or https://www.fortunixlogistics.com, they see the new upgraded Fortunix website, not the dashboard login.
+
+1. Current setup in this app (DispatchFlow)
+
+
+This Repl is my main backend + dashboard app:
+
+
+Node + Express
+
+
+React/Vite dashboard (admin / ops / rider)
+
+
+APIs for bookings, riders, orders, performance, etc.
+
+
+
+
+Server entry file: server/index.ts
+
+
+The booking API used by the website:
+POST /api/public/bookings
+
+
+Previously, the public website lived in:
+client/src/website/index.html with styles.css & script.js.
+
+
+2. What changed (new upgraded website)
+In a separate static Repl, I asked Replit to upgrade the marketing/booking website visually (better design, more sections, more modern look), while keeping the booking form and JS logic conceptually the same.
+I have now:
+
+
+Copied the upgraded website files from the static Repl into this project, under the same website folder:
+
+
+client/src/website/index.html  → now contains the upgraded HTML
+
+
+client/src/website/styles.css  → now contains the upgraded CSS
+
+
+client/src/website/script.js   → handles the booking form & calls /api/public/bookings
+
+
+
+
+
+If any of these files are not yet in the right place, please create/adjust them as needed and treat client/src/website as the source of the public site.
+
+3. What I want you to do
+Please integrate this upgraded website into DispatchFlow so that:
+
+
+Root domains show the upgraded website
+
+
+https://fortunixlogistics.com
+
+
+https://www.fortunixlogistics.com
+
+
+Both should render the new upgraded website from client/src/website/index.html.
+
+
+Dashboard remains separate and does NOT take over the root
+
+
+The React/Vite dashboard should be mounted under a dedicated path such as /dashboard.
+
+
+https://dashboard.fortunixlogistics.com should show the dashboard login (React app).
+
+
+The root (/) should never show the dashboard login – only the website.
+
+
+
+
+Booking system must keep working
+
+
+The booking form on the upgraded website must still POST to:
+
+
+POST /api/public/bookings
+
+
+
+
+Do not change the existing API handler logic.
+
+
+Keep all id and name attributes that script.js relies on (e.g. bookingForm, bookingAlert, etc.).
+
+
+If you alter HTML structure, do NOT break the JS selectors or validation.
+
+
+
+
+API routes must remain unchanged
+
+
+All routes under /api/... should work as before (auth, orders, riders, performance, activity, settings, etc.).
+
+
+Do NOT change their paths or method signatures.
+
+
+
+
+4. How to implement this (detailed plan)
+Please do the following in server/index.ts and any related files:
+A. Serve the upgraded website at /
+
+
+Confirm that the upgraded website lives in:
+client/src/website/ with at least:
+
+
+index.html
+
+
+styles.css
+
+
+script.js
+
+
+possibly an images/ folder
+
+
+
+
+Add or adjust the static middleware so that for normal hosts and non-API paths, Express serves this folder first:
+const publicWebsitePath = path.join(__dirname, "../client/src/website");
+const publicStatic = express.static(publicWebsitePath);
+
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const host = (req.headers.host || "").toLowerCase();
+
+  // Let dashboard subdomain skip directly to React app (we'll handle that later)
+  if (host.startsWith("dashboard.")) {
+    return next();
+  }
+
+  // Allow API calls to bypass the website
+  if (req.url.startsWith("/api/")) {
+    return next();
+  }
+
+  // Try to serve static website files (CSS, JS, images, etc.)
+  publicStatic(req, res, (err) => {
+    if (err) return next(err);
+
+    // If no file matched and it's a GET, serve index.html (upgraded site)
+    if (req.method === "GET") {
+      return res.sendFile(path.join(publicWebsitePath, "index.html"));
+    }
+
+    return next();
+  });
+});
+
+
+
+This ensures:
+
+
+/, /how-it-works, /booking, etc. will all show the upgraded site.
+
+
+/api/... still hits the API.
+
+
+dashboard.* host can still be treated specially.
+
+
+
+
+B. Ensure dashboard.fortunixlogistics.com serves the React dashboard
+
+
+Keep the React/Vite dashboard integration (setupVite / serveStatic) after the website/static middleware and API routes.
+
+
+Add a small host-based redirect so that when a request comes from the dashboard.* host and the path is /, it redirects to /dashboard:
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const host = (req.headers.host || "").toLowerCase();
+
+  if (host.startsWith("dashboard.") && !req.url.startsWith("/dashboard") && !req.url.startsWith("/api/")) {
+    return res.redirect(301, "/dashboard");
+  }
+
+  return next();
+});
+
+Place this middleware before the React/Vite static handler but after the API routes and public website handler.
+
+
+Mount the dashboard React app at /dashboard:
+
+
+If serveStatic(app) currently serves the React app at root /, adjust it so that:
+
+
+It serves the React build under /dashboard
+
+
+Or add an explicit route:
+app.use(
+  "/dashboard",
+  express.static(path.join(__dirname, "../client/dist")) // adjust path to your React build
+);
+
+app.get("/dashboard/*", (_req, res) => {
+  res.sendFile(path.join(__dirname, "../client/dist/index.html"));
+});
+
+
+
+
+
+Make sure this does not interfere with the website static files.
+
+
+
+
+C. Keep booking and APIs intact
+
+
+Verify that the booking form in the upgraded index.html still uses the same ids and field names that script.js expects.
+
+
+Verify script.js still points to the same endpoint:
+fetch("/api/public/bookings", { ... })
+
+
+
+Confirm that POST /api/public/bookings still receives requests and creates new orders that show up in the dashboard.
+
+
+5. Final verification checklist
+After making changes, please:
+
+
+Run the app in Replit and verify:
+
+
+/ → shows the upgraded Fortunix website (landing page + booking form).
+
+
+/website (if still available) can be ignored or left if harmless.
+
+
+/dashboard → shows the React login/dashboard.
+
+
+/api/public/bookings → still accepts POST from the website.
+
+
+
+
+Explain briefly in comments in server/index.ts:
+
+
+Which part serves the upgraded website.
+
+
+Which part serves the React dashboard.
+
+
+Which part handles the API.
+
+
+
+
+Do NOT change any DNS or Cloudflare config from code — only adjust routing here in this Repl to serve the upgraded website at the correct paths.
+
+
+
+Please now update server/index.ts (and related files) to integrate the upgraded website under client/src/website as the public root, keep the dashboard at /dashboard (and for dashboard.fortunixlogistics.com), and ensure the booking system still works as before.
