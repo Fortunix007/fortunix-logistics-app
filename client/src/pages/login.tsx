@@ -101,15 +101,6 @@ export default function Login() {
               {loginMutation.isPending ? "Signing in..." : "Sign In"}
             </Button>
           </form>
-
-          <div className="mt-6 p-4 bg-muted rounded-md space-y-2">
-            <p className="text-sm font-semibold text-foreground">Demo Accounts:</p>
-            <div className="text-xs text-muted-foreground space-y-1">
-              <p><strong>Admin:</strong> admin@fortunix.com / Admin123</p>
-              <p><strong>Ops Manager:</strong> ops@fortunix.com / Ops12345</p>
-              <p><strong>Rider 1:</strong> rider1@fortunix.com / Rider123</p>
-            </div>
-          </div>
         </CardContent>
       </Card>
     </div>
