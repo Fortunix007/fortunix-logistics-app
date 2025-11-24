@@ -84,7 +84,7 @@ Key entities include User, Rider, Order, ActivityLog, and Settings, each with de
 ### Nigerian Context
 -   **Phone Numbers**: 11-digit format (0803 XXX XXXX) with click-to-call.
 -   **Currency**: Nigerian Naira (₦) with thousand separators.
--   **Addresses**: Free-form text input due to lack of structured addressing in Lagos, with Satellite Town as default base.
+-   **Addresses**: Free-form text input due to lack of structured addressing in Lagos.
 -   **Time Display**: 12-hour format with AM/PM and relative timestamps.
 
 ## External Dependencies
