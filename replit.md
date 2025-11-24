@@ -46,14 +46,27 @@ The application serves two distinct frontends from a single Node.js server:
 -   **Settings (Admin Only)**: Manage company info, default delivery fees, and rider profiles.
 -   **Rider Dashboard**: Mobile-optimized interface for riders to view and update assigned deliveries.
 
-### Design System
--   **Colors**: Primary Navy Blue (HSL: 220, 85%, 35%), Accent Yellow/Orange (HSL: 38, 95%, 55%), Green for success.
+### Design System (Updated November 2025)
+-   **Colors**: 
+    -   Navy Blue Background: #001F4D (deep navy)
+    -   Panel/Card Background: #1F2A5C (lighter navy)
+    -   Input Background: #0E1A39 (dark navy)
+    -   Primary Buttons: #003B95 (medium blue)
+    -   Accent/CTAs: #FF8B00 (vibrant orange)
+    -   Text: White on navy backgrounds, blue-200/blue-300 for secondary text
+    -   Success: Green (#10B981 or similar)
 -   **Typography**: Inter font, clear hierarchy.
 -   **Responsive Design**: Mobile-first approach with breakpoints for mobile (< 768px), tablet (768px - 1024px), and desktop (> 1024px).
--   **Components**: Utilizes Shadcn UI for consistent interface elements.
+-   **Components**: Utilizes Shadcn UI for consistent interface elements with custom navy/orange theming.
+-   **Modern Aesthetic**: Clean card-based layouts, subtle shadows, geometric F lettermark logo, professional branding matching public website.
 
 ### Authentication & Security
 -   **Authentication Flow**: JWT-based, with tokens stored in localStorage. Riders are redirected to `/rider-dashboard`, others to `/dashboard`.
+-   **Test Credentials** (seeded in-memory storage):
+    -   Admin: `admin@fortunix.com` / `Admin123`
+    -   Operations Manager: `ops@fortunix.com` / `Ops12345`
+    -   Rider 1: `rider1@fortunix.com` / `Rider123`
+    -   Rider 2: `rider2@fortunix.com` / `Rider123`
 -   **Password Protection**: Passwords hashed with bcrypt (10 salt rounds). `UserPublic` type prevents password exposure.
 -   **Role-Based Authorization**: Granular access control for all API endpoints based on user roles (Admin, Ops Manager, Rider).
 -   **Rider Order Update Security**: 5-layer validation for rider updates (ownership, key whitelist, required field, type validation, non-empty validation) to prevent unauthorized modifications.
