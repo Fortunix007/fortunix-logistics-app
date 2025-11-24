@@ -1,10 +1,16 @@
-# Fortunix Logistics Design Guidelines
+# Fortunix Logistics - Internal Dashboard Design Guidelines
 
-## Design Approach: Bootstrap 5 System + Nigerian Logistics Context
+## Design Philosophy
 
-**Framework Selection**: Bootstrap 5 provides the robust, professional foundation needed for a logistics operations platform. We'll customize it for mobile-first Nigerian dispatch operations while maintaining enterprise-level professionalism.
+**Modern Operations Platform**: The dashboard is the command center for Fortunix Logistics - where dispatch managers coordinate deliveries, track riders, and ensure Lagos gets its packages on time. The design matches the professionalism of our public website while optimizing for 8+ hour daily use by operations staff.
 
-**Design Philosophy**: Clarity over decoration. Every pixel serves the operator making split-second delivery decisions on a Lagos street or the manager coordinating 20+ riders.
+**Brand Alignment**: This dashboard visually matches the new Fortunix public website with its modern navy blue (#0052CC) and vibrant orange (#FF8B00) palette, geometric F logo, and professional aesthetic.
+
+**Design Principles**:
+- **Clarity First**: Dense information presented clearly - every element serves the operator
+- **Performance**: Fast loading, smooth interactions, desktop-optimized (riders use mobile app)
+- **Professional**: Serious logistics platform, not a generic template
+- **On-Brand**: Matches public website colors, typography, and visual language
 
 ---
 
