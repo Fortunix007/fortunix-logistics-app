@@ -1,0 +1,18 @@
+<svg width="50" height="50" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
+  <!-- Icon-Only: Geometric F Lettermark -->
+  <defs>
+    <linearGradient id="iconGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#0052CC;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#4C9AFF;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <g transform="translate(0, 5)">
+    <!-- Top stripe (longest) -->
+    <rect x="0" y="0" width="50" height="10" rx="5" fill="url(#iconGradient)"/>
+    <!-- Middle stripe -->
+    <rect x="0" y="15" width="38" height="10" rx="5" fill="#FF8B00"/>
+    <!-- Bottom stripe (shortest) -->
+    <rect x="0" y="30" width="26" height="10" rx="5" fill="url(#iconGradient)"/>
+  </g>
+</svg>

@@ -1,0 +1,31 @@
+<svg width="240" height="60" viewBox="0 0 240 60" xmlns="http://www.w3.org/2000/svg">
+  <!-- Modern Geometric F Lettermark Logo -->
+  <defs>
+    <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#0052CC;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#4C9AFF;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Icon: Geometric F with speed stripes -->
+  <g transform="translate(0, 10)">
+    <!-- Top stripe (longest) -->
+    <rect x="0" y="0" width="50" height="8" rx="4" fill="url(#gradient1)"/>
+    <!-- Middle stripe -->
+    <rect x="0" y="16" width="38" height="8" rx="4" fill="#FF8B00"/>
+    <!-- Bottom stripe (shortest) -->
+    <rect x="0" y="32" width="26" height="8" rx="4" fill="url(#gradient1)"/>
+  </g>
+  
+  <!-- Company Name: FORTUNIX -->
+  <text x="60" y="28" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" 
+        font-size="22" font-weight="800" fill="#0052CC" letter-spacing="-0.5">
+    FORTUNIX
+  </text>
+  
+  <!-- Subtitle: LOGISTICS -->
+  <text x="60" y="46" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" 
+        font-size="11" font-weight="600" fill="#4A5568" letter-spacing="2">
+    LOGISTICS
+  </text>
+</svg>

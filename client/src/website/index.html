@@ -36,50 +36,44 @@
     <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top" id="mainNavbar">
       <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" href="#top">
-          <div class="fortunix-logo-wrap d-flex align-items-center">
+          <div class="fortunix-logo-wrap-new d-flex align-items-center">
+            <!-- New Professional Geometric F Logo -->
             <svg
               class="fortunix-logo-svg"
-              width="140"
-              height="32"
-              viewBox="0 0 260 64"
+              width="160"
+              height="40"
+              viewBox="0 0 240 60"
               xmlns="http://www.w3.org/2000/svg"
               aria-label="Fortunix Logistics"
               role="img"
             >
-              <!-- Wing icon -->
-              <g fill="currentColor">
-                <polygon points="0,38 52,38 34,52 0,52" />
-                <polygon points="0,26 72,26 54,36 0,36" />
-                <polygon points="0,14 92,14 74,24 0,24" />
-                <polygon points="0,2 112,2 94,12 0,12" />
+              <defs>
+                <linearGradient id="navGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#0052CC;stop-opacity:1" />
+                  <stop offset="100%" style="stop-color:#4C9AFF;stop-opacity:1" />
+                </linearGradient>
+              </defs>
+              
+              <!-- Icon: Modern Geometric F with speed stripes -->
+              <g transform="translate(0, 10)">
+                <rect x="0" y="0" width="50" height="8" rx="4" fill="url(#navGradient)"/>
+                <rect x="0" y="16" width="38" height="8" rx="4" fill="#FF8B00"/>
+                <rect x="0" y="32" width="26" height="8" rx="4" fill="url(#navGradient)"/>
               </g>
-
-              <!-- Text block -->
-              <g fill="currentColor">
-                <text
-                  x="130"
-                  y="26"
-                  font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-                  font-size="20"
-                  font-weight="700"
-                >
-                  FORTUNIX
-                </text>
-                <text
-                  x="130"
-                  y="44"
-                  font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-                  font-size="12"
-                  font-weight="500"
-                  letter-spacing="3"
-                >
-                  LOGISTICS
-                </text>
-              </g>
+              
+              <!-- Company Name -->
+              <text x="60" y="28" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" 
+                    font-size="22" font-weight="800" fill="currentColor" letter-spacing="-0.5">
+                FORTUNIX
+              </text>
+              <text x="60" y="46" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" 
+                    font-size="11" font-weight="600" fill="currentColor" letter-spacing="2" opacity="0.7">
+                LOGISTICS
+              </text>
             </svg>
           </div>
-          <div class="navbar-tagline d-none d-md-flex flex-column lh-1">
-            <small class="text-muted">Lagos Dispatch</small>
+          <div class="navbar-tagline d-none d-lg-flex flex-column lh-1" style="margin-left: 0.5rem;">
+            <small class="text-muted" style="font-size: 0.7rem;">We Ride With Pride</small>
           </div>
         </a>
 

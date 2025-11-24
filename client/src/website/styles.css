@@ -65,7 +65,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 60px; /* Account for compact sticky navbar */
+  scroll-padding-top: 75px; /* Account for compact sticky navbar on mobile & desktop */
 }
 
 body {
@@ -141,18 +141,24 @@ h3 {
   transform: scale(1.02);
 }
 
-.fortunix-logo-wrap {
+.fortunix-logo-wrap,
+.fortunix-logo-wrap-new {
   padding: 0.35rem 0.75rem;
-  border-radius: var(--radius-full);
-  background: var(--gradient-primary);
-  color: var(--color-bg-white);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-white);
+  color: var(--color-primary);
   box-shadow: var(--shadow-sm);
   transition: all 0.3s ease;
 }
 
-.fortunix-logo-wrap:hover {
+.fortunix-logo-wrap:hover,
+.fortunix-logo-wrap-new:hover {
   box-shadow: var(--shadow-md);
   transform: translateY(-1px);
+}
+
+.fortunix-logo-svg {
+  display: block;
 }
 
 .navbar-tagline {
