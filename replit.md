@@ -3,6 +3,11 @@
 ## Overview
 Fortunix Logistics is a professional delivery management platform designed for a Nigerian dispatch company. The system aims to streamline order tracking, rider management, and overall logistics operations. It features a dual-frontend architecture: a public marketing website and an internal operations dashboard, both served from a single Node.js backend. The project focuses on efficiency, robust security, and a user-friendly experience tailored to the Nigerian market, with ambitions for future enhancements like real-time tracking and advanced analytics.
 
+## Recent Updates (November 2025)
+- Fixed production deployment routing for dashboard.fortunixlogistics.com asset serving
+- Added company contact emails (support@fortunixlogistics.com, ops@fortunixlogistics.com, admin@fortunixlogistics.com) throughout public website
+- Updated footer and "Need Help?" sections with proper contact information
+
 ## User Preferences
 I prefer simple language and clear explanations. I want iterative development with regular updates. Ask before making major architectural changes or introducing new dependencies. I prefer detailed explanations for complex logic. Do not make changes to the `shared/` folder without explicit instruction.
 
