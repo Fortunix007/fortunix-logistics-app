@@ -1,0 +1,627 @@
+I want you to redesign the entire Fortunix Logistics internal dashboard UI so it visually matches the new public website and feels like a unique, modern, professional product.
+This dashboard is already working technically – your job is to upgrade the design and UX, not break the logic.
+
+1. Context
+
+
+App name: Fortunix Logistics – Internal Dashboard
+
+
+Stack:
+
+
+React + TypeScript
+
+
+React Router
+
+
+React Query (for data fetching/cache)
+
+
+JWT authentication
+
+
+Role-based navigation (Admin, Operations Manager, Rider)
+
+
+API endpoints under /api/...
+
+
+
+
+Pages (roughly):
+
+
+Login
+
+
+Dashboard / Overview
+
+
+Orders
+
+
+Riders
+
+
+Rider Performance / Analytics
+
+
+Activity / Logs
+
+
+Settings
+
+
+Rider Dashboard (for riders to see their own jobs)
+
+
+
+
+The public website has already been upgraded visually. The dashboard needs to feel like the internal control centre for that same brand.
+
+2. Design goals
+Overall feel
+
+
+Clean, modern, and on-brand with the Fortunix website.
+
+
+Strong use of the Fortunix primary colours (navy / blue, plus a bright accent).
+
+
+Feels like a serious logistics operations platform (not a generic template).
+
+
+Comfortable to use for 8+ hours per day by dispatch/ops staff.
+
+
+Key priorities
+
+
+Clear layout and hierarchy
+
+
+Easy scanning of orders and rider status
+
+
+Good space usage on large screens (desktop-first)
+
+
+Smooth, confident visual style (consistent buttons, cards, typography)
+
+
+
+3. Branding alignment
+Please align the dashboard visual style with the public Fortunix website:
+
+
+Use the same or complementary color palette (deep navy / royal blue + bright accent).
+
+
+Integrate or refine the Fortunix logo in the top-left of the sidebar or navbar.
+
+
+Typography:
+
+
+Clear sans-serif heading font (e.g. Inter, Poppins, or similar).
+
+
+Legible body font for data-heavy tables.
+
+
+
+
+You can optionally introduce a soft background pattern (e.g. subtle gradient, abstract lines, or light map/route motif) as long as it doesn’t reduce readability.
+
+4. Layout & Navigation
+Global layout
+
+
+Use a fixed left sidebar or top navbar + secondary sidebar pattern.
+
+
+Show:
+
+
+Logo + app name at top
+
+
+Main sections grouped clearly:
+
+
+Overview / Dashboard
+
+
+Orders
+
+
+Riders
+
+
+Performance / Analytics
+
+
+Activity Logs
+
+
+Settings
+
+
+
+
+
+
+Highlight the active menu item with:
+
+
+Different background
+
+
+Accent border/indicator
+
+
+Icon + label
+
+
+
+
+Page structure
+Each main page should use a consistent structure:
+
+
+Top:
+
+
+Page title
+
+
+Subtitle or brief context
+
+
+Key actions (e.g. “New order”, “Add rider”, filters, date range selector)
+
+
+
+
+Middle:
+
+
+Content area with cards, charts, or tables
+
+
+
+
+Bottom:
+
+
+Pagination / summary info if relevant
+
+
+
+
+
+5. Page-by-page UX & UI improvements
+5.1 Login Page
+
+
+Full-screen layout with:
+
+
+Left side: Fortunix branding (logo, tagline, short description).
+
+
+Right side: clean login card.
+
+
+
+
+Remove any demo credentials text (no emails/passwords visible).
+
+
+Add:
+
+
+Email + password inputs
+
+
+“Remember me” checkbox (optional)
+
+
+“Forgot password?” placeholder text (even if not wired yet).
+
+
+
+
+Keep form submission logic exactly as-is (same API, same JWT handling).
+
+
+
+5.2 Dashboard / Overview
+Turn this into a command centre for operations:
+
+
+Top row: Key metrics cards (with icons), e.g.:
+
+
+Total orders today
+
+
+Orders in transit
+
+
+Delivered today
+
+
+Riders online
+
+
+
+
+Middle:
+
+
+Chart or time-series (e.g. deliveries per day for last 7 days).
+
+
+Table or list of latest orders.
+
+
+
+
+Right/Bottom:
+
+
+“Alerts” or “Attention needed” block:
+
+
+Overdue deliveries
+
+
+Orders without assigned rider
+
+
+Riders with repeated delays
+
+
+
+
+
+
+Use cards with slight shadows, rounded corners, and consistent padding.
+
+5.3 Orders Page
+Make this page very efficient for ops managers:
+
+
+Add filters:
+
+
+Status (pending, assigned, in_transit, delivered, cancelled)
+
+
+Date range
+
+
+Rider
+
+
+Payment method (if available)
+
+
+
+
+Orders table improvements:
+
+
+Clear columns: Order ID, Customer name, Pickup area, Dropoff area, Status, Rider, Created time, ETA.
+
+
+Use coloured status badges (e.g. grey for pending, blue for in transit, green for delivered, red for cancelled).
+
+
+Row hover highlighting.
+
+
+
+
+Add an order details drawer or modal:
+
+
+Clicking a row shows full details (addresses, notes, payment info, timeline).
+
+
+
+
+Keep all API calls, mutations, and React Query hooks exactly as they are – only update the UI layer.
+
+
+
+5.4 Riders Page
+
+
+Show riders in a clean list or card grid:
+
+
+Name, status (online/offline/on_delivery), current order, total deliveries, rating (if available).
+
+
+
+
+Use visual indicators for rider status (colored dots/chips).
+
+
+Provide quick actions:
+
+
+View rider profile
+
+
+View rider’s deliveries
+
+
+
+
+Ensure existing patch/update routes remain unchanged.
+
+
+
+5.5 Rider Performance / Analytics
+Make this look like a proper analytics page:
+
+
+Filters:
+
+
+Date range (today, last 7 days, last 30 days, custom)
+
+
+Rider selection
+
+
+
+
+KPI cards (per rider or overall):
+
+
+Completed deliveries
+
+
+On-time percentage
+
+
+Average delivery time
+
+
+Cancellation rate
+
+
+
+
+Charts:
+
+
+Bar chart or line chart over time
+
+
+Per-rider comparison chart
+
+
+
+
+Underneath, a table listing rider performance metrics.
+
+
+Again: keep the existing /api/performance/riders API calls and logic; just improve the visuals.
+
+5.6 Activity Logs Page
+
+
+Use a clean timeline or log list:
+
+
+Icon per activity type (login, order update, rider status change, settings change).
+
+
+Message, user, timestamp.
+
+
+
+
+Add filters:
+
+
+Date range
+
+
+Activity type
+
+
+User (admin/ops/rider)
+
+
+
+
+Optional: subtle color-coding per activity type.
+
+
+
+5.7 Settings Page
+
+
+Group settings into panels:
+
+
+Company details (name, logo placeholder, email, phone).
+
+
+Dispatch rules (if any).
+
+
+Notification preferences (future-proof).
+
+
+
+
+Use clear form layout and full-width save button.
+
+
+Keep existing API endpoint(s) untouched.
+
+
+
+5.8 Rider Dashboard (if present)
+
+
+Simplify for riders:
+
+
+Show today’s jobs in a clear list.
+
+
+Highlight next pickup, due times.
+
+
+Simple status changes (e.g. start trip, mark delivered).
+
+
+
+
+Make it mobile-friendly (many riders will use phones).
+
+
+
+6. Visual details
+
+
+Use a consistent design system:
+
+
+Buttons: primary (blue), secondary (outline), destructive (red).
+
+
+Cards: subtle shadows, rounded corners (e.g. 12–16px border-radius).
+
+
+Icons: use a consistent icon set (e.g. Lucide, Heroicons, Bootstrap Icons).
+
+
+
+
+Add small animations:
+
+
+Hover effects on buttons
+
+
+Smooth transitions when cards/charts load
+
+
+
+
+Keep transitions subtle (200–300ms), no flashy animations that slow down usage.
+
+7. Technical constraints
+
+
+DO NOT change any API endpoints or HTTP methods.
+
+
+DO NOT break JWT auth:
+
+
+Keep login flow
+
+
+Keep token storage and logout logic
+
+
+
+
+DO NOT remove any React Query hooks; you may reorganize them but keep the same URLs and payloads.
+
+
+Role-based navigation must still work (hiding/showing menu items based on user role).
+
+
+Keep TypeScript types correct; if you refactor components, keep or improve typings.
+
+
+
+8. Implementation Guidelines
+
+
+Refactor React components to be more modular:
+
+
+Shared components for:
+
+
+Page layout (header + body)
+
+
+Cards
+
+
+Tables
+
+
+Status badges
+
+
+Filters toolbar
+
+
+
+
+
+
+Move repeated styles into:
+
+
+A main CSS/SCSS file, or
+
+
+A design system using CSS modules / styled components (if already in use).
+
+
+
+
+Clean up unused CSS, inline styles, and redundant components where possible.
+
+
+
+9. Final verification
+After redesigning:
+
+
+Confirm:
+
+
+Login works.
+
+
+Navigation works for each role (Admin, Ops, Rider).
+
+
+Orders list loads and can be managed.
+
+
+New bookings from the website still appear in the dashboard.
+
+
+Performance, activity logs, and settings all work.
+
+
+
+
+Ensure there are no TypeScript errors.
+
+
+Ensure there are no console errors in the browser.
+
+
+
+Please now redesign the entire dashboard UI to match the upgraded Fortunix website branding and meet all the above requirements, while strictly preserving the existing backend/API behaviour and core React logic.
