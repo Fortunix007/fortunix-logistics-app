@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import type { User } from "@shared/schema";
+import type { UserPublic } from "@shared/schema";
 import { Package, Truck, Clock, MapPin } from "lucide-react";
 import fortunixLogo from "@assets/fortunix-logo.svg";
 
@@ -20,7 +20,7 @@ export default function Login() {
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: { email: string; password: string }) => {
-      const response = await apiRequest<User>("POST", "/api/auth/login", credentials);
+      const response = await apiRequest<UserPublic & { token: string }>("POST", "/api/auth/login", credentials);
       return response;
     },
     onSuccess: (user) => {

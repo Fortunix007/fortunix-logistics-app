@@ -94,45 +94,45 @@ export default function RiderDashboard() {
   const completedOrders = orders?.filter(o => o.status === "delivered") || [];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#001F4D] text-white">
       <Navbar />
       
       <div className="container-fluid px-4 md:px-6 lg:px-8 py-6 max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-foreground">My Deliveries</h1>
-          <p className="text-muted-foreground mt-1">Welcome back, {user?.name}</p>
+          <h1 className="text-3xl font-bold">My Deliveries</h1>
+          <p className="text-blue-200 mt-1">Welcome back, {user?.name}</p>
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-2 gap-4 mb-6">
-          <Card>
+          <Card className="bg-[#1F2A5C] border-blue-900">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+              <CardTitle className="text-sm font-medium text-blue-200 flex items-center gap-2">
                 <TruckIcon className="h-4 w-4" />
                 Active
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold" data-testid="text-active-deliveries">
+              <div className="text-2xl font-bold text-white" data-testid="text-active-deliveries">
                 {assignedOrders.length}
               </div>
-              <p className="text-xs text-muted-foreground mt-1">deliveries</p>
+              <p className="text-xs text-blue-200 mt-1">deliveries</p>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="bg-[#1F2A5C] border-blue-900">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+              <CardTitle className="text-sm font-medium text-blue-200 flex items-center gap-2">
                 <CheckCircle className="h-4 w-4" />
                 Completed
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600" data-testid="text-completed-deliveries">
+              <div className="text-2xl font-bold text-green-400" data-testid="text-completed-deliveries">
                 {completedOrders.length}
               </div>
-              <p className="text-xs text-muted-foreground mt-1">today</p>
+              <p className="text-xs text-blue-200 mt-1">today</p>
             </CardContent>
           </Card>
         </div>
@@ -147,9 +147,9 @@ export default function RiderDashboard() {
           {isLoading ? (
             <div className="space-y-3">
               {Array.from({ length: 2 }).map((_, i) => (
-                <Card key={i}>
+                <Card key={i} className="bg-[#1F2A5C] border-blue-900">
                   <CardContent className="p-4">
-                    <Skeleton className="h-32 w-full" />
+                    <Skeleton className="h-32 w-full bg-blue-900" />
                   </CardContent>
                 </Card>
               ))}
@@ -157,12 +157,12 @@ export default function RiderDashboard() {
           ) : assignedOrders.length > 0 ? (
             <div className="space-y-3">
               {assignedOrders.map((order) => (
-                <Card key={order.id} className="border-l-4 border-l-accent" data-testid={`card-delivery-${order.id}`}>
+                <Card key={order.id} className="bg-[#1F2A5C] border-blue-900 border-l-4 border-l-[#FF8B00]" data-testid={`card-delivery-${order.id}`}>
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="font-mono text-sm font-semibold">{order.orderNumber}</p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="font-mono text-sm font-semibold text-white">{order.orderNumber}</p>
+                        <p className="text-xs text-blue-300">
                           {format(new Date(order.createdAt), "MMM dd, yyyy • HH:mm")}
                         </p>
                       </div>
@@ -173,11 +173,11 @@ export default function RiderDashboard() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     {/* Customer Info */}
-                    <div className="p-3 bg-muted/50 rounded-md">
-                      <p className="font-medium mb-1">{order.customerName}</p>
+                    <div className="p-3 bg-[#0E1A39] rounded-md">
+                      <p className="font-medium mb-1 text-white">{order.customerName}</p>
                       <a 
                         href={`tel:${order.customerPhone}`} 
-                        className="text-sm text-primary flex items-center gap-1 hover:underline"
+                        className="text-sm text-[#FF8B00] flex items-center gap-1 hover:underline"
                       >
                         <Phone className="h-3 w-3" />
                         {formatPhone(order.customerPhone)}
@@ -187,38 +187,38 @@ export default function RiderDashboard() {
                     {/* Addresses */}
                     <div className="space-y-3">
                       <div className="flex gap-2">
-                        <MapPin className="h-4 w-4 text-muted-foreground shrink-0 mt-1" />
+                        <MapPin className="h-4 w-4 text-blue-300 shrink-0 mt-1" />
                         <div className="flex-1">
-                          <p className="text-xs font-semibold text-muted-foreground mb-0.5">PICKUP</p>
-                          <p className="text-sm">{order.pickupAddress}</p>
+                          <p className="text-xs font-semibold text-blue-200 mb-0.5">PICKUP</p>
+                          <p className="text-sm text-white">{order.pickupAddress}</p>
                         </div>
                       </div>
                       
                       <div className="flex gap-2">
-                        <Navigation className="h-4 w-4 text-accent shrink-0 mt-1" />
+                        <Navigation className="h-4 w-4 text-[#FF8B00] shrink-0 mt-1" />
                         <div className="flex-1">
-                          <p className="text-xs font-semibold text-muted-foreground mb-0.5">DROP-OFF</p>
-                          <p className="text-sm">{order.dropoffAddress}</p>
+                          <p className="text-xs font-semibold text-blue-200 mb-0.5">DROP-OFF</p>
+                          <p className="text-sm text-white">{order.dropoffAddress}</p>
                         </div>
                       </div>
                     </div>
 
                     {/* Package & Fee */}
-                    <div className="flex items-center justify-between pt-3 border-t">
+                    <div className="flex items-center justify-between pt-3 border-t border-blue-900">
                       <div>
-                        <p className="text-xs text-muted-foreground">Package</p>
-                        <p className="text-sm font-medium">{order.packageDescription}</p>
+                        <p className="text-xs text-blue-200">Package</p>
+                        <p className="text-sm font-medium text-white">{order.packageDescription}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-xs text-muted-foreground">Fee</p>
-                        <p className="text-lg font-bold text-primary">{formatCurrency(order.deliveryFee)}</p>
+                        <p className="text-xs text-blue-200">Fee</p>
+                        <p className="text-lg font-bold text-[#FF8B00]">{formatCurrency(order.deliveryFee)}</p>
                       </div>
                     </div>
 
                     {/* Action Button */}
                     {canUpdateStatus(order.status) && (
                       <Button 
-                        className="w-full"
+                        className="w-full bg-[#003B95] hover:bg-[#002F75] text-white"
                         onClick={() => {
                           const nextStatus = getNextStatus(order.status);
                           if (nextStatus) {
@@ -242,8 +242,8 @@ export default function RiderDashboard() {
               ))}
             </div>
           ) : (
-            <Card>
-              <CardContent className="text-center py-12 text-muted-foreground">
+            <Card className="bg-[#1F2A5C] border-blue-900">
+              <CardContent className="text-center py-12 text-blue-200">
                 <Package className="h-12 w-12 mx-auto mb-3 opacity-50" />
                 <p>No active deliveries</p>
                 <p className="text-sm mt-1">New orders will appear here</p>
@@ -262,9 +262,9 @@ export default function RiderDashboard() {
           {isLoading ? (
             <div className="space-y-3">
               {Array.from({ length: 2 }).map((_, i) => (
-                <Card key={i}>
+                <Card key={i} className="bg-[#1F2A5C] border-blue-900">
                   <CardContent className="p-4">
-                    <Skeleton className="h-24 w-full" />
+                    <Skeleton className="h-24 w-full bg-blue-900" />
                   </CardContent>
                 </Card>
               ))}
@@ -272,25 +272,25 @@ export default function RiderDashboard() {
           ) : completedOrders.length > 0 ? (
             <div className="space-y-3">
               {completedOrders.map((order) => (
-                <Card key={order.id} className="opacity-75">
+                <Card key={order.id} className="bg-[#1F2A5C] border-blue-900 opacity-75">
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
-                          <p className="font-mono text-sm font-semibold">{order.orderNumber}</p>
-                          <Badge variant="default" className="gap-1">
+                          <p className="font-mono text-sm font-semibold text-white">{order.orderNumber}</p>
+                          <Badge variant="default" className="gap-1 bg-green-600">
                             <CheckCircle className="h-3 w-3" />
                             Delivered
                           </Badge>
                         </div>
-                        <p className="text-sm">{order.customerName}</p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-sm text-white">{order.customerName}</p>
+                        <p className="text-xs text-blue-300">
                           {order.dropoffAddress.split(",")[0]}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="font-bold text-primary">{formatCurrency(order.deliveryFee)}</p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="font-bold text-[#FF8B00]">{formatCurrency(order.deliveryFee)}</p>
+                        <p className="text-xs text-blue-300">
                           {order.deliveredAt && format(new Date(order.deliveredAt), "HH:mm")}
                         </p>
                       </div>
@@ -300,8 +300,8 @@ export default function RiderDashboard() {
               ))}
             </div>
           ) : (
-            <Card>
-              <CardContent className="text-center py-8 text-muted-foreground">
+            <Card className="bg-[#1F2A5C] border-blue-900">
+              <CardContent className="text-center py-8 text-blue-200">
                 <p className="text-sm">No completed deliveries today</p>
               </CardContent>
             </Card>
