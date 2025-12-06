@@ -53,26 +53,42 @@
     }
     </script>
     
-    <!-- Delivery Service Structured Data -->
+    <!-- LocalBusiness Structured Data -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "DeliveryService",
+      "@type": "LocalBusiness",
       "name": "Fortunix Logistics",
       "url": "https://www.fortunixlogistics.com",
       "logo": "https://www.fortunixlogistics.com/images/logopng.png",
-      "description": "Fast, reliable dispatch delivery across Lagos with professional riders and real-time tracking.",
-      "areaServed": {
-        "@type": "City",
-        "name": "Lagos",
+      "image": "https://www.fortunixlogistics.com/images/logopng.png",
+      "description": "Fortunix Logistics provides fast, reliable dispatch and delivery services across Lagos, Nigeria. We serve restaurants, pharmacies, boutiques, online sellers and corporate clients.",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Lagos",
+        "addressRegion": "Lagos",
         "addressCountry": "NG"
       },
-      "availableChannel": {
-        "@type": "ServiceChannel",
-        "serviceUrl": "https://www.fortunixlogistics.com",
-        "servicePhone": "+234-814-583-4720"
-      }
+      "areaServed": {
+        "@type": "AdministrativeArea",
+        "name": "Lagos"
+      },
+      "telephone": "+234-814-583-4720",
+      "sameAs": [
+        "https://www.instagram.com/fortunixlogistics",
+        "https://www.facebook.com/fortunixlogistics"
+      ]
     }
+    </script>
+    
+    <!-- Google Analytics 4 -->
+    <!-- TODO: Replace G-XXXXXXXXXX with the real GA4 Measurement ID -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-XXXXXXXXXX');
     </script>
 
     <!-- Bootstrap CSS -->
@@ -171,6 +187,9 @@
               <a class="nav-link" href="/track.html" data-testid="link-track-delivery">
                 <i class="bi bi-geo-alt"></i> Track
               </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/contact.html" data-testid="link-contact">Contact</a>
             </li>
           </ul>
           <a href="#booking" class="btn btn-accent btn-sm ms-lg-2">

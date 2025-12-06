@@ -1,0 +1,324 @@
+You are updating my existing website project for Fortunix Logistics, a UK-backed dispatch & delivery company in Lagos, Nigeria, hosted at:
+
+https://www.fortunixlogistics.com
+
+The site already works; your job is to enhance it.
+Do NOT break the current layout, booking flow, or routes.
+
+Implement ALL of the following:
+
+1️⃣ GLOBAL SEO: TITLES, DESCRIPTIONS & OPEN GRAPH
+
+Set up a central place for SEO meta tags (e.g. a Head/SEO component, layout, or main HTML template), then:
+
+Home page
+
+Use:
+
+<title>Fortunix Logistics Nigeria – Fast Dispatch Riders in Lagos | UK-Backed Delivery Service</title>
+<meta name="description" content="Fortunix Logistics provides fast, reliable dispatch delivery across Lagos. Powered by tracking technology, professional riders, and a UK-managed system. Book a rider now." />
+
+
+Add Open Graph:
+
+<meta property="og:title" content="Fortunix Logistics Nigeria – Fast Dispatch Riders in Lagos" />
+<meta property="og:description" content="Fast, reliable dispatch delivery across Lagos with real-time tracking and professional riders. UK-managed logistics service." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://www.fortunixlogistics.com" />
+<meta property="og:image" content="https://www.fortunixlogistics.com/path-to-logo-or-hero-image.png" />
+
+
+Replace path-to-logo-or-hero-image.png with the correct public path to our logo or hero image.
+
+About page (if present)
+<title>About Fortunix Logistics – Professional Dispatch Riders in Lagos</title>
+<meta name="description" content="Fortunix Logistics is a UK-backed dispatch and logistics company in Lagos, Nigeria, offering fast, professional delivery services for restaurants, pharmacies, boutiques, e-commerce and more." />
+
+Services page (you will create/upgrade it in section 5)
+<title>Dispatch & Delivery Services in Lagos – Fortunix Logistics</title>
+<meta name="description" content="We provide same-day dispatch riders, ecommerce delivery, restaurant & pharmacy delivery, and dedicated riders for businesses across Lagos." />
+
+Contact page (if present)
+<title>Contact Fortunix Logistics – Book a Dispatch Rider in Lagos</title>
+<meta name="description" content="Contact Fortunix Logistics for fast, reliable dispatch and delivery services in Lagos. Book a rider, request pricing, or set up a business account." />
+
+
+Make sure each page has ONE <h1> and sensible <h2>/<h3> hierarchy.
+
+2️⃣ ORGANIZATION & LOCAL BUSINESS SCHEMA (JSON-LD)
+
+In the global <head> (layout, _document, main HTML template, etc.), add JSON-LD schema for the business.
+
+Add this (adapt to JSX if needed):
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Fortunix Logistics",
+  "url": "https://www.fortunixlogistics.com",
+  "logo": "https://www.fortunixlogistics.com/path-to-logo-file.png",
+  "image": "https://www.fortunixlogistics.com/path-to-logo-or-hero-image.png",
+  "description": "Fortunix Logistics provides fast, reliable dispatch and delivery services across Lagos, Nigeria. We serve restaurants, pharmacies, boutiques, online sellers and corporate clients.",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Lagos",
+    "addressRegion": "Lagos",
+    "addressCountry": "NG"
+  },
+  "areaServed": {
+    "@type": "AdministrativeArea",
+    "name": "Lagos"
+  },
+  "telephone": "+234",
+  "sameAs": [
+    "https://www.instagram.com/fortunixlogistics",
+    "https://www.facebook.com/fortunixlogistics"
+  ]
+}
+</script>
+
+
+Replace path-to-logo-file.png and telephone with real values and adjust social links if different.
+
+3️⃣ SITEMAP.XML & ROBOTS.TXT (STATIC OR DYNAMIC)
+
+Create and serve both files publicly:
+
+3.1 sitemap.xml
+
+Create sitemap.xml in the correct public directory (e.g. /public, /static, or root for static hosting) so it is accessible at:
+
+https://www.fortunixlogistics.com/sitemap.xml
+
+Start with this structure (update paths to match the real routes):
+
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://www.fortunixlogistics.com/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://www.fortunixlogistics.com/services</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.fortunixlogistics.com/contact</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.fortunixlogistics.com/blog</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+</urlset>
+
+3.2 robots.txt
+
+Create robots.txt in the same public directory, accessible at:
+
+https://www.fortunixlogistics.com/robots.txt
+
+Content:
+
+User-agent: *
+Allow: /
+
+Sitemap: https://www.fortunixlogistics.com/sitemap.xml
+
+3.3 If using Express/Node
+
+If this project uses Express (or similar), ensure static routing serves these correctly, for example:
+
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.get('/sitemap.xml', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'sitemap.xml'));
+});
+
+app.get('/robots.txt', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'robots.txt'));
+});
+
+
+Adapt paths to the real static folder.
+
+4️⃣ OPTIONAL DYNAMIC SITEMAP FOR BLOG POSTS
+
+If the stack supports it (Node/Express, Next API route, etc.), also create a dynamic sitemap generator that includes blog posts automatically.
+
+Example pattern:
+
+const staticUrls = ['/', '/services', '/contact', '/blog'];
+const blogSlugs = [
+  'how-to-choose-a-dispatch-company-in-lagos',
+  'why-fast-delivery-is-important-for-online-sellers-in-lagos'
+];
+
+function generateSitemapXml() {
+  const urls = [
+    ...staticUrls.map((path) => `https://www.fortunixlogistics.com${path}`),
+    ...blogSlugs.map(
+      (slug) => `https://www.fortunixlogistics.com/blog/${slug}`
+    )
+  ];
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls
+  .map(
+    (loc) => `<url>
+  <loc>${loc}</loc>
+  <changefreq>weekly</changefreq>
+  <priority>0.7</priority>
+</url>`
+  )
+  .join('\n')}
+</urlset>`;
+}
+
+
+Then:
+
+app.get('/sitemap.xml', (req, res) => {
+  res.header('Content-Type', 'application/xml');
+  res.send(generateSitemapXml());
+});
+
+
+Only implement this if it fits the framework; otherwise keep the static sitemap.
+
+5️⃣ CREATE / UPGRADE SEO-OPTIMISED SERVICES PAGE
+
+At route /services (or equivalent):
+
+Use <h1>Dispatch & Delivery Services in Lagos – Fortunix Logistics</h1>.
+
+Add sections with <h2> headings for:
+
+On-Demand Dispatch Delivery
+
+Dedicated Daily Rider for Businesses
+
+Ecommerce & Social Media Seller Delivery
+
+Restaurant & Food Delivery
+
+Pharmacy & Medical Delivery
+
+Coverage Areas in Lagos
+
+Mention natural keywords like “dispatch riders in Lagos”, “same-day delivery”, “ecommerce delivery for Instagram sellers”, etc.
+
+End with a strong CTA button like “Book a Rider Now” linking to the booking flow or WhatsApp.
+
+Match the existing design and styling.
+
+6️⃣ SIMPLE BLOG SYSTEM + CONTENT HELPER
+
+Add a Blog section at /blog:
+
+Blog listing page with <h1>Logistics & Delivery Tips – Fortunix Logistics Blog</h1>.
+
+Show a list of posts.
+
+Implement a very simple blog data source, e.g. a blogPosts array in a JS/TS file:
+
+export const blogPosts = [
+  {
+    slug: 'how-to-choose-a-dispatch-company-in-lagos',
+    title: 'How to Choose a Dispatch Company in Lagos',
+    description: 'Key things to look for when selecting a dispatch rider service in Lagos.',
+    date: '2025-01-01',
+    keywords: ['dispatch company in Lagos', 'dispatch riders', 'delivery service']
+  },
+  {
+    slug: 'why-fast-delivery-is-important-for-online-sellers-in-lagos',
+    title: 'Why Fast Delivery Is Important for Online Sellers in Lagos',
+    description: 'How reliable same-day delivery increases customer satisfaction and repeat sales.',
+    date: '2025-01-02',
+    keywords: ['online sellers', 'ecommerce delivery Lagos', 'same day delivery']
+  }
+];
+
+
+Create individual pages for each post at:
+
+/blog/how-to-choose-a-dispatch-company-in-lagos
+
+/blog/why-fast-delivery-is-important-for-online-sellers-in-lagos
+
+Each post page should:
+
+Use <h1> matching the title.
+
+Include several paragraphs using the keywords naturally.
+
+Set <title> and <meta name="description"> using the data from blogPosts.
+
+Be linked from /blog.
+
+Add a tiny “content helper”: for example, a small utility function that takes a blogPost object and automatically sets document/head meta tags based on title, description, and keywords.
+
+7️⃣ GOOGLE ANALYTICS 4 (GA4)
+
+Integrate Google Analytics 4 in the global layout/head (but do not hard-code a real ID; use a placeholder and clearly mark where to change it).
+
+Add:
+
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XXXXXXXXXX');
+</script>
+
+
+Use G-XXXXXXXXXX as a placeholder. Comment near it:
+
+<!-- TODO: Replace G-XXXXXXXXXX with the real GA4 Measurement ID -->
+
+
+Make sure this runs on every page.
+
+8️⃣ AUTOMATIC META TAG HANDLING
+
+Where possible, create a small reusable component or helper (e.g. <SEO />) that:
+
+Accepts props like title, description, keywords, url, image.
+
+Renders <title>, <meta name="description">, og:title, og:description, og:url, og:image.
+
+Use it on the blog posts and secondary pages so they all have consistent, SEO-friendly meta tags.
+
+9️⃣ FINAL CHECK & OUTPUT
+
+After all changes:
+
+Confirm locally that:
+
+https://www.fortunixlogistics.com/sitemap.xml returns XML.
+
+https://www.fortunixlogistics.com/robots.txt returns the robots file.
+
+Ensure the homepage and services page show the new titles and descriptions in the <head>.
+
+Output (in your final response):
+
+The file paths for sitemap.xml and robots.txt.
+
+The location of the Schema JSON-LD code.
+
+The location of the GA4 snippet.
+
+The file(s) that define the blog posts and blog routes.
+
+A brief summary of how to change the GA4 ID and add new blog posts.
+
+Do NOT remove or break any existing frontend or backend logic. Only extend.
