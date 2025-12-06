@@ -1,0 +1,243 @@
+You are updating my existing marketing website for Fortunix Logistics, a UK-backed dispatch/delivery company operating in Lagos, Nigeria, available at https://www.fortunixlogistics.com
+.
+
+Your job is to improve SEO, add Google-friendly metadata and structure, and create/upgrade our Services page and a simple Blog section.
+
+Do NOT break any existing layout, booking flow, routes, or functionality. Keep all current styling and branding; only extend and enhance.
+
+1. GLOBAL SEO – TITLES, DESCRIPTIONS & OPEN GRAPH
+
+Add or update <title> and <meta name="description"> for the main pages (using proper mechanism for this stack: plain HTML head, React Helmet, Next.js Head, etc.).
+
+Home page
+
+Use:
+
+<title>Fortunix Logistics Nigeria – Fast Dispatch Riders in Lagos | UK-Backed Delivery Service</title>
+<meta name="description" content="Fortunix Logistics provides fast, reliable dispatch delivery across Lagos. Powered by tracking technology, professional riders, and a UK-managed system. Book a rider now." />
+
+
+Also add Open Graph tags to the home page:
+
+<meta property="og:title" content="Fortunix Logistics Nigeria – Fast Dispatch Riders in Lagos" />
+<meta property="og:description" content="Fast, reliable dispatch delivery across Lagos with real-time tracking and professional riders. UK-managed logistics service." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://www.fortunixlogistics.com" />
+<meta property="og:image" content="https://www.fortunixlogistics.com/path-to-logo-or-hero-image.png" />
+
+
+Replace path-to-logo-or-hero-image.png with the correct path to our logo or main hero image in this project.
+
+About page (if it exists)
+<title>About Fortunix Logistics – Professional Dispatch Riders in Lagos</title>
+<meta name="description" content="Fortunix Logistics is a UK-backed dispatch and logistics company in Lagos, Nigeria, offering fast, professional delivery services for restaurants, pharmacies, boutiques, e-commerce and more." />
+
+Services page (you’ll create/upgrade this in Section 4 below)
+<title>Dispatch & Delivery Services in Lagos – Fortunix Logistics</title>
+<meta name="description" content="We provide same-day dispatch riders, ecommerce delivery, restaurant and pharmacy delivery, and dedicated riders for businesses across Lagos." />
+
+
+If there is a Contact page, give it a simple but relevant title/description too.
+
+2. LOGO STRUCTURED DATA (JSON-LD)
+
+In the main layout or root document/head for the site, add JSON-LD schema for our organization so Google can show our logo with search results.
+
+Add (adapt syntax for JSX if needed):
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Fortunix Logistics",
+  "url": "https://www.fortunixlogistics.com",
+  "logo": "https://www.fortunixlogistics.com/path-to-logo-file.png",
+  "sameAs": [
+    "https://www.instagram.com/fortunixlogistics",
+    "https://www.facebook.com/fortunixlogistics"
+  ]
+}
+</script>
+
+
+Replace path-to-logo-file.png with the actual public URL for our primary logo file in this project.
+If the social links are different or not yet available, update or remove them accordingly.
+
+3. SITEMAP & ROBOTS.TXT
+
+Ensure we have a proper sitemap.xml and robots.txt at the site root, served publicly.
+
+sitemap.xml
+
+Create or update sitemap.xml in the public/static area (depending on the framework) with URLs for all our main pages (adjust paths to match the real routes):
+
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://www.fortunixlogistics.com/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://www.fortunixlogistics.com/about</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.fortunixlogistics.com/services</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.fortunixlogistics.com/contact</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.fortunixlogistics.com/blog</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+</urlset>
+
+
+Update the list to match the actual pages and URLs in this project.
+
+robots.txt
+
+Create or update robots.txt:
+
+User-agent: *
+Allow: /
+
+Sitemap: https://www.fortunixlogistics.com/sitemap.xml
+
+
+Make sure both files are served from the root:
+https://www.fortunixlogistics.com/sitemap.xml and https://www.fortunixlogistics.com/robots.txt.
+
+4. CREATE / UPGRADE THE “SERVICES” PAGE (SEO-OPTIMISED)
+
+If there isn’t already a dedicated Services page, create one at /services. If it exists, enhance it. Keep styling consistent with the rest of the site.
+
+The Services page should:
+
+Use a clear <h1> such as:
+“Dispatch & Delivery Services in Lagos – Fortunix Logistics”
+
+Brief intro paragraph mentioning keywords like:
+“dispatch riders in Lagos”, “same-day delivery”, “ecommerce delivery”, “restaurant delivery”, “pharmacy delivery”.
+
+Include sections (each with an <h2>):
+
+On-Demand Dispatch Delivery
+Short description focused on one-off deliveries for businesses and individuals.
+
+Dedicated Daily Rider for Businesses
+Explain that businesses can have a rider assigned to them full-time on a daily or monthly plan.
+
+Ecommerce & Social Media Seller Delivery
+Explain services for Instagram/TikTok vendors and online stores.
+
+Restaurant & Food Delivery
+Highlight fast delivery for hot meals and food orders.
+
+Pharmacy & Medical Delivery
+Emphasise discreet, time-sensitive deliveries.
+
+Coverage Areas in Lagos
+Mention key areas (e.g. Ikeja, Yaba, Surulere, Lekki, Island – adjust if needed).
+
+Include a strong Call to Action button/section at the bottom:
+“Book a Rider Now” or “Talk to Our Team on WhatsApp”.
+
+Make sure the page is mobile-friendly and matches the existing design system.
+
+5. CREATE A SIMPLE BLOG SECTION FOR SEO
+
+Add a basic Blog section at route /blog and at least two SEO-focused article pages.
+We don’t need a CMS; static pages, a small JSON array, or similar simple structure is fine.
+
+Blog listing page (/blog)
+
+Use <h1>Logistics & Delivery Tips – Fortunix Logistics Blog</h1>.
+
+Show a list of blog posts with title, short excerpt, date, and “Read more” link.
+
+Make sure each blog post has its own route, e.g. /blog/how-to-choose-a-dispatch-company-in-lagos.
+
+Create at least 2 initial posts:
+
+Post 1 – “How to Choose a Dispatch Company in Lagos”
+
+Focus keywords: dispatch company in Lagos, dispatch riders, delivery service.
+
+Structure:
+
+Intro
+
+Section on reliability
+
+Section on tracking/technology
+
+Section on pricing transparency
+
+Section on customer support
+
+Short conclusion with CTA to use Fortunix Logistics.
+
+Post 2 – “Why Fast Delivery Is Important for Online Sellers in Lagos”
+
+Focus keywords: online sellers, ecommerce delivery lagos, same-day delivery.
+
+Structure:
+
+Intro
+
+Impact on customer satisfaction
+
+Impact on repeat sales
+
+How Fortunix Logistics helps social media vendors
+
+CTA to sign up or contact us.
+
+Each blog post should include:
+
+A unique <title> tag and <meta name="description"> suitable for that article.
+
+A single <h1> heading matching or close to the article title.
+
+Natural use of keywords (no keyword stuffing).
+
+6. BASIC ON-PAGE SEO CLEANUP
+
+Across all main pages:
+
+Ensure each page has exactly one <h1> and a logical heading structure (<h2>, <h3> etc.).
+
+Where natural, mention location and services, for example:
+
+“We provide dispatch riders in Lagos for restaurants, pharmacies, boutiques, and ecommerce sellers.”
+
+Do not change the overall wording tone too much; just enhance clarity and SEO.
+
+7. TECHNICAL SAFETY
+
+Do NOT remove or break any existing routes, API calls, authentication, booking system, or forms.
+
+Ensure all added HTML/JSX/TSX is syntactically valid.
+
+Place all head/meta/JSON-LD elements in the correct layout/document files so they are rendered properly in the final HTML.
+
+After changes, show me:
+
+The updated layout/head/main HTML files containing titles, meta tags, Open Graph tags and JSON-LD.
+
+The final paths and contents of sitemap.xml and robots.txt.
+
+The URL you used for the logo in both the Open Graph og:image and the JSON-LD logo field.
+
+The new /services page code.
+
+The /blog listing page and the two blog post page files.

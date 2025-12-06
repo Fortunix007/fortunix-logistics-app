@@ -4,6 +4,20 @@
 Fortunix Logistics is a professional delivery management platform designed for a Nigerian dispatch company. The system aims to streamline order tracking, rider management, and overall logistics operations. It features a dual-frontend architecture: a public marketing website and an internal operations dashboard, both served from a single Node.js backend. The project focuses on efficiency, robust security, and a user-friendly experience tailored to the Nigerian market, with ambitions for future enhancements like real-time tracking and advanced analytics.
 
 ## Recent Updates (December 2025)
+- **SEO Enhancements**: Comprehensive SEO updates to marketing website:
+  - Updated meta titles, descriptions, and Open Graph tags on all pages
+  - Added JSON-LD structured data (Organization, DeliveryService)
+  - Created sitemap.xml and robots.txt for search engine crawling
+- **New Services Page** (`/services.html`): Detailed SEO-optimized page covering:
+  - On-Demand Dispatch Delivery
+  - Dedicated Daily Rider for Businesses
+  - Ecommerce & Social Media Seller Delivery
+  - Restaurant & Food Delivery
+  - Pharmacy & Medical Delivery
+  - Coverage Areas in Lagos
+- **New Blog Section** (`/blog.html`): SEO content hub with articles:
+  - "How to Choose a Dispatch Company in Lagos"
+  - "Why Fast Delivery Is Important for Online Sellers in Lagos"
 - **Enhanced Booking Form**: Redesigned with separate pickup/dropoff contact sections, package size selector, service type (standard/express), and live price estimation
 - **Customer Tracking Page**: New `/track.html` page allows customers to track deliveries using their tracking number with visual timeline
 - **Live Price Estimation**: Real-time price calculation as customers fill out booking form (debounced 500ms) - Base fare ₦1,500 + ₦200/km + package surcharge + service multiplier
