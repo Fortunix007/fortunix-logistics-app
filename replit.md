@@ -7,7 +7,7 @@ Fortunix Logistics is a professional delivery management platform designed for a
 - **SEO Enhancements**: Comprehensive SEO updates to marketing website:
   - Updated meta titles, descriptions, and Open Graph tags on all pages
   - Added JSON-LD structured data (Organization, LocalBusiness, Article schemas)
-  - Created sitemap.xml and robots.txt for search engine crawling
+  - SEO files (`/public/robots.txt`, `/public/sitemap.xml`) served at root domain
   - Added Google Analytics 4 placeholder on all pages (TODO: Replace G-XXXXXXXXXX with real ID)
 - **New Contact Page** (`/contact.html`): Professional contact page with:
   - Phone, WhatsApp, email contact options

@@ -93,6 +93,13 @@ app.use(
   const server = await registerRoutes(app);
 
   // -------------------------------------------------------------
+  // PUBLIC FOLDER (robots.txt, sitemap.xml, etc.)
+  // Serve at root for SEO files - must come before other static handlers
+  // -------------------------------------------------------------
+  const publicPath = path.join(__dirname, "../public");
+  app.use(express.static(publicPath));
+
+  // -------------------------------------------------------------
   // STATIC WEBSITE (Public Marketing Site)
   // Serve at root for fortunixlogistics.com and www.fortunixlogistics.com
   // -------------------------------------------------------------
