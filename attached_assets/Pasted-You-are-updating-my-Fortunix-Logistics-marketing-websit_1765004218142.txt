@@ -1,0 +1,375 @@
+You are updating my Fortunix Logistics marketing website (Fortunix Logistics is a UK-backed dispatch & delivery service based in Lagos, Nigeria).
+
+The goal is to:
+- Improve SEO and ranking for Lagos delivery searches.
+- Enrich content on the Home, Services, Contact and Blog pages.
+- Add 5 SEO-optimised blog posts targeted at Lagos businesses.
+- Keep all existing design, CSS and layout styles – only update the content inside the main page sections.
+
+The static marketing pages live in the /website folder (index.html, contact.html, blog.html, etc.). The dashboard app in /src/pages is separate; DO NOT touch the React/TS dashboard pages.
+
+Please do ALL of the following carefully:
+
+────────────────────────
+1) HOME PAGE – /website/index.html
+────────────────────────
+
+Find the main hero section of the homepage and replace its text content (without breaking the structure/classes) with:
+
+- H1:
+  "Fast Dispatch Riders in Lagos – Fortunix Logistics"
+
+- Supporting paragraph:
+  "Fortunix Logistics is a UK-managed dispatch and delivery service for Lagos businesses. We provide fast, reliable riders with real-time tracking for restaurants, pharmacies, boutiques, online sellers and corporate clients."
+
+- Main CTA button text:
+  "Book a Rider Now"
+
+- Secondary CTA (if present):
+  "Talk to Us on WhatsApp"
+
+Below the hero, add or update sections (use existing layout components if they exist; otherwise create simple semantic sections):
+
+A. “Our Core Services” (h2)
+Short intro paragraph and then 4–5 bullet blocks:
+
+- On-Demand Dispatch Delivery  
+  "Point-to-point deliveries anywhere in Lagos for parcels, documents and customer orders."
+
+- Same-Day Delivery  
+  "Express delivery within a few hours for urgent packages, customers and business documents."
+
+- Ecommerce & Social Media Seller Delivery  
+  "Reliable delivery for Instagram, TikTok and online store sellers, including cash-on-delivery where needed."
+
+- Restaurant & Food Delivery  
+  "Fast delivery for hot meals and snacks from restaurants, cloud kitchens and food vendors."
+
+- Pharmacy & Medical Delivery  
+  "Discreet, time-sensitive delivery of prescription drugs and medical items."
+
+B. “Who We Serve” (h2)
+Create a short section with icons or cards for:
+
+- Restaurants & Food Vendors  
+- Pharmacies & Healthcare  
+- Fashion Boutiques & Perfume Stores  
+- Instagram & TikTok Sellers  
+- Corporate & Office Deliveries
+
+Each card should have 1–2 short sentences explaining how we help them.
+
+C. “Why Choose Fortunix Logistics?” (h2)
+Add 3–4 key points:
+
+- UK-Backed Management  
+  "Professional processes, clear communication and high standards of service."
+
+- Tracked Riders  
+  "Customers and businesses get real-time updates and confirmation when orders are delivered."
+
+- Trusted Riders  
+  "Trained riders who understand good customer service and care."
+
+- Flexible Pricing  
+  "On-demand, daily rider and monthly retainer plans for different business sizes."
+
+D. “Latest from the Blog” (h2)
+Near the bottom of the homepage, add a small “Latest from the Blog” section which shows links to the blog posts described in section 4 below (use titles and URLs from the blog posts you will create). Even a simple list of links is fine, styled to match the site.
+
+Make sure navigation on the home page includes links to:
+- Home (/)
+- Services (/services)
+- Blog (/blog)
+- Contact (/contact)
+
+────────────────────────
+2) SERVICES PAGE – /website/services.html
+────────────────────────
+
+If /website/services.html does not exist, create it and ensure the router or links point /services to this file. Use the same header/footer styling as index.html.
+
+Update the main content to be SEO-friendly:
+
+H1:
+"Dispatch & Delivery Services in Lagos – Fortunix Logistics"
+
+Intro paragraph:
+"Fortunix Logistics provides professional, technology-driven dispatch and delivery services across Lagos. Whether you run a restaurant, pharmacy, boutique, online store or corporate office, we supply reliable riders to move your orders quickly and safely."
+
+Add sections with h2 headings:
+
+A. On-Demand Dispatch Delivery
+Text:
+"Our on-demand service is perfect for one-off or occasional deliveries. We pick up from your location and deliver directly to your customer anywhere in Lagos, with tracking and delivery confirmation."
+
+B. Same-Day Delivery Across Lagos
+Text:
+"When speed matters, we provide same-day delivery within a few hours, depending on distance and traffic. Ideal for urgent parcels, documents and customer orders."
+
+C. Dedicated Daily Rider for Businesses
+Text:
+"Growing businesses can book a dedicated rider for full days or monthly retainers. Your rider focuses only on your pickups and deliveries, acting as an extension of your team."
+
+D. Ecommerce & Social Media Seller Delivery
+Text:
+"We work with Instagram and TikTok sellers, small online stores and marketplace vendors to deliver orders on time. We can support cash-on-delivery (COD) and help you reduce failed deliveries with better communication and tracking."
+
+E. Restaurant & Food Delivery
+Text:
+"Food must arrive hot and on time. We support dine-in restaurants, cloud kitchens and food vendors with reliable riders who understand food handling, packaging and route planning."
+
+F. Pharmacy & Medical Delivery
+Text:
+"We provide discrete, secure delivery of prescriptions, over-the-counter medicine and other medical items to patients and clinics."
+
+G. Coverage Areas in Lagos
+Text:
+"Fortunix Logistics serves key locations across Lagos including Yaba, Surulere, Ikeja, Gbagada, Maryland, Victoria Island, Lekki and Ikoyi. More areas can be added as we grow."
+
+H. Call-to-Action
+At the bottom, add a prominent CTA section:
+
+Heading:
+"Ready to Move Your Deliveries to the Next Level?"
+
+Text:
+"Contact us today to book a rider, discuss a monthly plan or set up ecommerce delivery for your business."
+
+Buttons:
+- "Book a Rider Now"
+- "Contact Us"
+
+────────────────────────
+3) CONTACT PAGE – /website/contact.html
+────────────────────────
+
+Keep the existing contact form, but enrich the text around it.
+
+Main H1:
+"Contact Fortunix Logistics"
+
+Intro paragraph:
+"Have questions about deliveries, pricing or setting up a dedicated rider? Use the form below or reach out directly and our team will get back to you."
+
+If there is a sidebar or space available, add a short “Business Enquiries” block:
+
+- "Business partnerships and retainers"
+- "Restaurant and pharmacy delivery plans"
+- "Ecommerce & social media seller integration"
+
+Also add a short FAQ section near the bottom of the contact page (or on services page if more appropriate):
+
+FAQ heading (h2):
+"Frequently Asked Questions"
+
+Questions and answers (p or list):
+
+Q: Do you support cash-on-delivery (COD)?  
+A: Yes, riders can collect cash from your customers and return it to your business at the end of the delivery.
+
+Q: Which parts of Lagos do you cover?  
+A: We currently cover key areas across Lagos including Yaba, Surulere, Ikeja, Gbagada, Maryland, Victoria Island, Lekki and Ikoyi.
+
+Q: Can I get a rider dedicated to my business?  
+A: Yes, we offer daily and monthly dedicated rider plans for businesses with frequent deliveries.
+
+Q: How do I track my deliveries?  
+A: We provide tracking and delivery updates so you and your customers know when a rider is on the way and when delivery is completed.
+
+────────────────────────
+4) BLOG LISTING PAGE – /website/blog.html
+────────────────────────
+
+The blog listing page should show a list of blog article cards that link to individual blog posts.
+
+Create or update /website/blog.html with:
+
+H1:
+"Logistics & Delivery Tips – Fortunix Logistics Blog"
+
+Short intro paragraph:
+"Practical guides and tips for Lagos businesses using dispatch riders and delivery services."
+
+Then list the 5 posts defined below, each with:
+- Title (as link to the blog post URL)
+- Date
+- 1–2 sentence excerpt
+
+Use these 5 posts and slugs:
+
+1. Title: "How to Choose the Best Dispatch Rider in Lagos (2025 Guide)"
+   Slug / URL: /blog/how-to-choose-the-best-dispatch-rider-in-lagos-2025
+
+2. Title: "5 Delivery Mistakes Lagos Businesses Make (And How to Avoid Them)"
+   Slug / URL: /blog/5-delivery-mistakes-lagos-businesses-make
+
+3. Title: "Affordable Same-Day Delivery for Instagram & TikTok Sellers in Lagos"
+   Slug / URL: /blog/affordable-same-day-delivery-instagram-tiktok-lagos
+
+4. Title: "Why Fast Delivery Is Critical for Restaurants in Lagos"
+   Slug / URL: /blog/why-fast-delivery-is-critical-for-restaurants-in-lagos
+
+5. Title: "Why Your Online Store Needs a Reliable Logistics Partner in Lagos"
+   Slug / URL: /blog/why-your-online-store-needs-a-logistics-partner-in-lagos
+
+Place the individual post files under /website/blog/ with those slug names as HTML files, e.g. /website/blog/how-to-choose-the-best-dispatch-rider-in-lagos-2025.html etc.
+
+Ensure navigation at the top of each blog post links back to Home, Services and Contact.
+
+────────────────────────
+5) BLOG POST CONTENT – 5 FULL ARTICLES
+────────────────────────
+
+For each blog HTML file under /website/blog/, use the site’s existing header/footer and insert the following content into the main content area (use semantic tags: h1, h2, p, ul, etc.).
+
+Post 1
+File: /website/blog/how-to-choose-the-best-dispatch-rider-in-lagos-2025.html
+Title (h1): "How to Choose the Best Dispatch Rider in Lagos (2025 Guide)"
+Meta description (in head): "Learn how to choose a reliable dispatch rider in Lagos in 2025 – from professionalism and tracking to pricing, safety and customer service."
+
+Body outline and text (you can convert to HTML):
+
+Intro:
+"Choosing the right dispatch company in Lagos can make or break your business. Late deliveries, rude riders or lost parcels will cost you customers. In this guide we’ll explain what to look for when picking a dispatch rider in Lagos."
+
+Section h2: 1. Look for Professional Management
+Paragraph:
+"A good dispatch service should have clear management and communication. You should be able to reach someone quickly if there is a problem and get updates on your deliveries. UK-backed or well-structured management usually means better processes and accountability."
+
+Section h2: 2. Check for Tracking & Updates
+Paragraph:
+"In 2025, every serious logistics company should provide tracking. You and your customers need to know when a rider has picked up, is on the way and has delivered. Tracking reduces disputes and gives your customers more confidence."
+
+Section h2: 3. Consider Pricing – But Don’t Only Choose the Cheapest
+Paragraph:
+"Price matters, but very cheap delivery often means poor service. Instead of always choosing the lowest price, look for a company that offers stable, transparent pricing with clear value: reliability, tracking, professional riders and insurance where possible."
+
+Section h2: 4. Look at Reviews and Recommendations
+Paragraph:
+"Ask other business owners who they use. Check social media and Google reviews. If a dispatch company has consistent good feedback from restaurants, pharmacies and online sellers, that is a strong sign they are reliable."
+
+Section h2: 5. Test with a Few Deliveries First
+Paragraph:
+"Before committing long-term, test a dispatch company with a few deliveries. Pay attention to how the riders speak to your customers, how fast they are and whether you get accurate delivery confirmation."
+
+Conclusion:
+"Choosing the right dispatch rider in Lagos is not just about moving parcels; it’s about protecting your brand. At Fortunix Logistics, we focus on professional riders, tracking and clear communication so you can grow your business with confidence."
+
+Post 2
+File: /website/blog/5-delivery-mistakes-lagos-businesses-make.html
+Title: "5 Delivery Mistakes Lagos Businesses Make (And How to Avoid Them)"
+Meta description: "Discover the most common delivery mistakes Lagos businesses make and how to avoid them using better dispatch processes and logistics partners."
+
+Outline:
+Intro – explain that many Lagos businesses lose money due to delivery errors.
+
+H2: Mistake 1 – Using Random Bike Men Instead of a Structured Company  
+Explain risks: no accountability, inconsistent service, no tracking.
+
+H2: Mistake 2 – No Clear Delivery Instructions  
+Explain the need for full customer address, phone number and notes, and how it reduces delays.
+
+H2: Mistake 3 – Poor Communication with Customers  
+Explain sending customers the rider’s number or tracking link, and giving realistic time estimates.
+
+H2: Mistake 4 – Not Tracking Delivery Costs  
+Explain why businesses should know how much delivery is costing them and which customers/areas are profitable.
+
+H2: Mistake 5 – Sticking with a Bad Provider  
+Explain that some businesses stay with unreliable riders out of habit; encourage them to switch.
+
+Conclusion:
+Short call to action: "Fortunix Logistics helps Lagos businesses avoid these mistakes with professional riders, tracking and clear pricing."
+
+Post 3
+File: /website/blog/affordable-same-day-delivery-instagram-tiktok-lagos.html
+Title: "Affordable Same-Day Delivery for Instagram & TikTok Sellers in Lagos"
+Meta description: "Learn how Instagram and TikTok sellers in Lagos can use affordable same-day delivery to increase sales and keep customers happy."
+
+Outline:
+Intro – social media sellers rely on fast delivery to keep buyers happy.
+
+H2: Why Same-Day Delivery Matters for Social Media Sellers  
+Talk about impulse buying and the importance of quick fulfilment.
+
+H2: Common Delivery Challenges for Instagram & TikTok Sellers  
+Mention no-shows, late deliveries, lack of communication.
+
+H2: How Fortunix Logistics Supports Social Media Sellers  
+Explain simple pricing, tracking, COD where possible, and WhatsApp communication.
+
+H2: Tips to Make Your Delivery Process Smooth  
+List: confirm addresses, pack items early, send tracking to customers, choose realistic delivery windows.
+
+Conclusion:
+Encourage sellers to test Fortunix Logistics for a week and compare customer feedback.
+
+Post 4
+File: /website/blog/why-fast-delivery-is-critical-for-restaurants-in-lagos.html
+Title: "Why Fast Delivery Is Critical for Restaurants in Lagos"
+Meta description: "Understand why fast, reliable delivery is essential for Lagos restaurants and food vendors, and how to choose the right dispatch partner."
+
+Outline:
+Intro – food businesses live and die by timing and quality.
+
+H2: Customers Remember Late Food  
+Explain how late or cold food damages reviews and repeat business.
+
+H2: The Reality of Lagos Traffic  
+Explain why you need riders who know Lagos routes and plan ahead.
+
+H2: What a Good Restaurant Delivery Partner Provides  
+List: insulated boxes, polite riders, tracking, communication with restaurant and customer.
+
+H2: How Fortunix Logistics Helps Restaurants  
+Describe how Fortunix riders handle food safely and deliver quickly in key areas.
+
+Conclusion:
+Invite restaurants to try a trial week of deliveries with Fortunix Logistics.
+
+Post 5
+File: /website/blog/why-your-online-store-needs-a-logistics-partner-in-lagos.html
+Title: "Why Your Online Store Needs a Reliable Logistics Partner in Lagos"
+Meta description: "Find out why a stable logistics partner is essential for online stores in Lagos that want to scale and keep customers happy."
+
+Outline:
+Intro – online stores succeed when customers trust that orders arrive on time.
+
+H2: Delivery is Part of Your Brand  
+Explain that customers don’t separate the store from the rider – a bad rider equals a bad store in their mind.
+
+H2: Consistency Beats Occasional Speed  
+Discuss the importance of consistent, predictable delivery rather than random fast/slow.
+
+H2: Benefits of a Long-Term Logistics Partner  
+Explain better pricing, smoother communication, easier problem solving, dedicated riders.
+
+H2: What to Look For in a Logistics Partner  
+List: tracking, professional support, clear pricing, coverage areas, ability to scale with your order volume.
+
+Conclusion:
+Recommend partnering with Fortunix Logistics for stable, scalable delivery and invite readers to contact the team.
+
+For each blog post, ensure:
+- Proper <title> and <meta name="description"> tags in the head.
+- Only one <h1> per page (the blog title).
+- Internal links to /services, /contact and /blog where natural.
+
+────────────────────────
+6) GENERAL RULES
+────────────────────────
+
+- Do NOT change any dashboard code under /src/pages or the booking logic.
+- Keep the existing CSS and structure; only change text and add non-breaking sections.
+- Make sure navigation menus on all /website pages link to: Home, Services, Blog and Contact.
+- After changes, ensure the pages still load correctly when deployed.
+
+At the end, summarise which files you updated or created:
+- index.html
+- services.html
+- contact.html
+- blog.html
+- each blog post file under /website/blog/
+and confirm they are all referenced in the sitemap.xml already.
+
