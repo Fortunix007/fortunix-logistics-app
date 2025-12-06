@@ -129,28 +129,79 @@
     </style>
   </head>
   <body>
-    <nav class="navbar navbar-light bg-white border-bottom">
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top" id="mainNavbar">
       <div class="container">
-        <a class="navbar-brand d-flex align-items-center" href="/">
-          <svg width="140" height="35" viewBox="0 0 240 60" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="trackGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" style="stop-color:#0052CC;stop-opacity:1" />
-                <stop offset="100%" style="stop-color:#4C9AFF;stop-opacity:1" />
-              </linearGradient>
-            </defs>
-            <g transform="translate(0, 10)">
-              <rect x="0" y="0" width="50" height="8" rx="4" fill="url(#trackGradient)"/>
-              <rect x="0" y="16" width="38" height="8" rx="4" fill="#FF8B00"/>
-              <rect x="0" y="32" width="26" height="8" rx="4" fill="url(#trackGradient)"/>
-            </g>
-            <text x="60" y="28" font-family="system-ui, sans-serif" font-size="22" font-weight="800" fill="currentColor" letter-spacing="-0.5">FORTUNIX</text>
-            <text x="60" y="46" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="currentColor" letter-spacing="2" opacity="0.7">LOGISTICS</text>
-          </svg>
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+          <div class="fortunix-logo-wrap-new d-flex align-items-center">
+            <svg
+              class="fortunix-logo-svg"
+              width="160"
+              height="40"
+              viewBox="0 0 240 60"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-label="Fortunix Logistics"
+              role="img"
+            >
+              <defs>
+                <linearGradient id="navGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#0052CC;stop-opacity:1" />
+                  <stop offset="100%" style="stop-color:#4C9AFF;stop-opacity:1" />
+                </linearGradient>
+              </defs>
+              <g transform="translate(0, 10)">
+                <rect x="0" y="0" width="50" height="8" rx="4" fill="url(#navGradient)"/>
+                <rect x="0" y="16" width="38" height="8" rx="4" fill="#FF8B00"/>
+                <rect x="0" y="32" width="26" height="8" rx="4" fill="url(#navGradient)"/>
+              </g>
+              <text x="60" y="28" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" 
+                    font-size="22" font-weight="800" fill="currentColor" letter-spacing="-0.5">
+                FORTUNIX
+              </text>
+              <text x="60" y="46" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" 
+                    font-size="11" font-weight="600" fill="currentColor" letter-spacing="2" opacity="0.7">
+                LOGISTICS
+              </text>
+            </svg>
+          </div>
         </a>
-        <a href="/#booking" class="btn btn-accent btn-sm">
-          <i class="bi bi-plus-circle"></i> New Booking
-        </a>
+
+        <button
+          class="navbar-toggler border-0"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#mainNav"
+          aria-controls="mainNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse justify-content-end" id="mainNav">
+          <ul class="navbar-nav mb-2 mb-lg-0">
+            <li class="nav-item">
+              <a class="nav-link" href="/">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/services.html">Services</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/blog.html">Blog</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link active" href="/track.html">
+                <i class="bi bi-geo-alt"></i> Track
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/contact.html">Contact</a>
+            </li>
+          </ul>
+          <a href="/#booking" class="btn btn-accent btn-sm ms-lg-2">
+            <i class="bi bi-calendar-check"></i> Book Now
+          </a>
+        </div>
       </div>
     </nav>
 
