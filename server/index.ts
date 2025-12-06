@@ -97,6 +97,19 @@ app.use(
   // Serve at root for SEO files - must come before other static handlers
   // -------------------------------------------------------------
   const publicPath = path.join(__dirname, "../public");
+  
+  // Explicit routes for SEO files to ensure they always work
+  app.get("/robots.txt", (_req, res) => {
+    log(`[SEO] Serving robots.txt`);
+    res.sendFile(path.join(publicPath, "robots.txt"));
+  });
+  
+  app.get("/sitemap.xml", (_req, res) => {
+    log(`[SEO] Serving sitemap.xml`);
+    res.sendFile(path.join(publicPath, "sitemap.xml"));
+  });
+  
+  // Also serve public folder as static for any other files
   app.use(express.static(publicPath));
 
   // -------------------------------------------------------------
