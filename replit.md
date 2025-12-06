@@ -5,10 +5,12 @@ Fortunix Logistics is a professional delivery management platform designed for a
 
 ## Recent Updates (December 2025)
 - **Enhanced Booking Form**: Redesigned with separate pickup/dropoff contact sections, package size selector, service type (standard/express), and live price estimation
-- **Customer Tracking Page**: New `/track.html` page allows customers to track deliveries using their tracking number
-- **Live Price Estimation**: Real-time price calculation as customers fill out booking form (debounced 500ms)
+- **Customer Tracking Page**: New `/track.html` page allows customers to track deliveries using their tracking number with visual timeline
+- **Live Price Estimation**: Real-time price calculation as customers fill out booking form (debounced 500ms) - Base fare ₦1,500 + ₦200/km + package surcharge + service multiplier
 - **8-Status Delivery Flow**: PENDING_ASSIGNMENT → DRIVER_ASSIGNED → EN_ROUTE_PICKUP → COLLECTED → IN_TRANSIT → NEAR_DESTINATION → DELIVERED (plus ON_HOLD, CANCELLED)
 - **Customer Notifications**: Automated notification system that alerts customers via SMS when order status changes
+- **Rider Dashboard Enhancements**: GPS location tracking (auto-update every 60s), delivery proof capture (recipient name, photo, notes), mobile-optimized interface
+- **Operations Dashboard Updates**: Updated create order form with pickup/dropoff contacts, assignment queue banner, enhanced status controls with valid transitions
 - Fixed production deployment routing for dashboard.fortunixlogistics.com asset serving
 - Added company contact emails throughout public website
 
@@ -27,18 +29,21 @@ The application serves two distinct frontends from a single Node.js server:
 -   `fortunixlogistics.com/dashboard` → React dashboard SPA
 -   `dashboard.fortunixlogistics.com/` → 301 redirect to `/dashboard`
 -   `*/api/public/bookings` → Public booking API
+-   `*/api/public/estimates` → Price estimation API (unauthenticated)
+-   `*/api/public/tracking/:code` → Customer tracking API (unauthenticated)
 -   `*/api/*` (authenticated) → Protected API endpoints
 
 **Middleware Order**: Body Parsers & Logging, Subdomain Redirect, API Routes, Static Website, React Dashboard, Error Handler.
 
 ### Frontend
 -   **React Dashboard**: React with TypeScript, Tailwind CSS, Shadcn UI. Uses Wouter for routing, TanStack Query for server state, and JWT for authentication.
--   **Static Website**: Bootstrap-based marketing site with an integrated booking form.
+-   **Static Website**: Bootstrap-based marketing site with integrated booking form and tracking page.
 
 ### Backend
 -   **Framework**: Express.js with TypeScript.
 -   **Storage**: In-memory storage (MemStorage implementation).
 -   **Authentication**: JWT tokens with bcrypt password hashing.
+-   **Notifications**: Server-side notification service (SMS/email ready, currently logging to console).
 
 ### Shared
 -   **Schema**: Centralized TypeScript interfaces and Zod validation schemas for consistent data validation across frontends and backend.
@@ -46,16 +51,40 @@ The application serves two distinct frontends from a single Node.js server:
 ### User Roles
 -   **Admin**: Full system access, manages company settings and riders, views all orders.
 -   **Operations Manager**: Creates and manages orders, views dashboard and analytics, tracks riders.
--   **Dispatch Riders**: Views assigned deliveries, updates delivery status.
+-   **Dispatch Riders**: Views assigned deliveries, updates delivery status, submits delivery proof.
 
 ### Core Features
 -   **Dashboard**: Delivery statistics, revenue tracking, active rider monitoring.
 -   **Orders Management**: Create, view, update (status, rider reassignment), search, and filter orders with comprehensive validation.
 -   **Activity Log**: Audit trail of system events with user attribution.
 -   **Settings (Admin Only)**: Manage company info, default delivery fees, and rider profiles.
--   **Rider Dashboard**: Mobile-optimized interface for riders to view and update assigned deliveries.
+-   **Rider Dashboard**: Mobile-optimized interface for riders to view and update assigned deliveries with GPS tracking and delivery proof capture.
+-   **Price Estimation**: Automatic calculation based on distance (Haversine formula with Lagos area coordinates), package size, and service type.
+-   **Customer Tracking**: Public tracking page for customers to track deliveries via tracking code.
 
-### Design System (Updated November 2025)
+### API Endpoints
+**Public (Unauthenticated)**:
+- `POST /api/public/bookings` - Create booking from public website
+- `POST /api/public/estimates` - Get price estimate for delivery
+- `GET /api/public/tracking/:code` - Get tracking info by tracking code
+
+**Protected (Authenticated)**:
+- `GET/POST /api/orders` - List/create orders
+- `PATCH /api/orders/:id` - Update order status/rider
+- `POST /api/orders/:id/proof` - Submit delivery proof
+- `POST /api/riders/location` - Update rider GPS location
+- `GET /api/orders/my-deliveries` - Rider's assigned deliveries
+
+### 8-Status Delivery Flow
+```
+PENDING_ASSIGNMENT → DRIVER_ASSIGNED → EN_ROUTE_PICKUP → COLLECTED → IN_TRANSIT → NEAR_DESTINATION → DELIVERED
+                  ↘ ON_HOLD
+                  ↘ CANCELLED
+```
+
+Status transitions are enforced by `VALID_STATUS_TRANSITIONS` in the schema.
+
+### Design System (Updated December 2025)
 -   **Colors**: 
     -   Navy Blue Background: #001F4D (deep navy)
     -   Panel/Card Background: #1F2A5C (lighter navy)
@@ -82,13 +111,30 @@ The application serves two distinct frontends from a single Node.js server:
 -   **Frontend Route Guards**: Client-side protection mirroring backend authorization, redirecting unauthorized access attempts.
 
 ### Data Models
-Key entities include User, Rider, Order, ActivityLog, and Settings, each with defined fields for comprehensive data management.
+Key entities:
+- **User**: id, name, email, password, role (admin/operations_manager/rider)
+- **Rider**: id, userId, bikePlate, isActive, currentLocation, lastLocationUpdate
+- **Order**: id, orderNumber, trackingCode, pickupContact, dropoffContact, pickupAddress, dropoffAddress, packageDescription, packageSize, serviceType, deliveryFee, priceBreakdown, status, riderId, deliveryProof, createdAt, deliveredAt
+- **ContactInfo**: name, phone
+- **PriceBreakdown**: baseFare, distanceCharge, serviceMultiplier, packageSurcharge, total, estimatedDistanceKm
+- **DeliveryProof**: recipientName, photoUrl, notes, capturedAt, signatureData
+- **ActivityLog**: id, action, description, userId, metadata, createdAt
+- **Settings**: companyName, defaultDeliveryFee, pricingConfig
 
 ### Nigerian Context
 -   **Phone Numbers**: 11-digit format (0803 XXX XXXX) with click-to-call.
 -   **Currency**: Nigerian Naira (₦) with thousand separators.
 -   **Addresses**: Free-form text input due to lack of structured addressing in Lagos.
 -   **Time Display**: 12-hour format with AM/PM and relative timestamps.
+-   **Service Branding**: "From Lagos to everywhere else"
+
+### Pricing Configuration
+Default pricing formula:
+- **Base Fare**: ₦1,500
+- **Distance Charge**: ₦200 per kilometer
+- **Package Size Surcharge**: Small ₦0, Medium ₦300, Large ₦600, Extra Large ₦1,000
+- **Service Multiplier**: Standard 1.0x, Express 1.5x
+- **Distance Calculation**: Haversine formula with Lagos area coordinates, 30% road distance multiplier
 
 ## External Dependencies
 -   **React**: Frontend library for building user interfaces.
@@ -102,3 +148,30 @@ Key entities include User, Rider, Order, ActivityLog, and Settings, each with de
 -   **bcrypt**: For password hashing.
 -   **Zod**: TypeScript-first schema declaration and validation library.
 -   **React Hook Form**: For form management with validation.
+-   **date-fns**: Date formatting utilities.
+-   **Lucide React**: Icon library.
+
+## File Structure
+```
+client/
+├── src/
+│   ├── pages/
+│   │   ├── dashboard.tsx       # Main dashboard with stats
+│   │   ├── orders.tsx          # Order management (ops/admin)
+│   │   ├── rider-dashboard.tsx # Rider mobile interface
+│   │   ├── settings.tsx        # Admin settings
+│   │   └── activity.tsx        # Activity log
+│   ├── components/             # Shared React components
+│   ├── lib/                    # Auth, API client utilities
+│   └── website/
+│       ├── index.html          # Public marketing site
+│       ├── script.js           # Booking form, price estimation
+│       └── track.html          # Customer tracking page
+server/
+├── routes.ts                   # All API endpoints
+├── storage.ts                  # In-memory storage implementation
+├── notifications.ts            # SMS/email notification service
+└── index.ts                    # Express server setup
+shared/
+└── schema.ts                   # Types, Zod schemas, status enums
+```
