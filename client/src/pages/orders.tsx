@@ -497,12 +497,12 @@ export default function Orders() {
         </div>
 
         {pendingAssignmentOrders.length > 0 && (
-          <Card className="bg-[#FF8B00]/10 border-[#FF8B00] mb-6">
+          <Card className="bg-[#FF8B00]/10 border-[#FF8B00] mb-6" data-testid="banner-assignment-queue">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
                 <AlertCircle className="h-5 w-5 text-[#FF8B00]" />
                 <div>
-                  <p className="font-semibold text-[#FF8B00]">
+                  <p className="font-semibold text-[#FF8B00]" data-testid="text-pending-count">
                     {pendingAssignmentOrders.length} order{pendingAssignmentOrders.length > 1 ? 's' : ''} awaiting assignment
                   </p>
                   <p className="text-sm text-blue-200">
@@ -551,7 +551,7 @@ export default function Orders() {
                 Status
               </Label>
               <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}>
-                <SelectTrigger className="bg-[#0E1A39] border-blue-900 text-white h-9">
+                <SelectTrigger className="bg-[#0E1A39] border-blue-900 text-white h-9" data-testid="select-status-filter">
                   <SelectValue placeholder="All statuses" />
                 </SelectTrigger>
                 <SelectContent className="bg-[#1F2A5C] text-white border-blue-900">
@@ -575,7 +575,7 @@ export default function Orders() {
                 Rider
               </Label>
               <Select value={riderFilter} onValueChange={(v) => setRiderFilter(v)}>
-                <SelectTrigger className="bg-[#0E1A39] border-blue-900 text-white h-9">
+                <SelectTrigger className="bg-[#0E1A39] border-blue-900 text-white h-9" data-testid="select-rider-filter">
                   <SelectValue placeholder="All riders" />
                 </SelectTrigger>
                 <SelectContent className="bg-[#1F2A5C] text-white border-blue-900">
@@ -596,7 +596,7 @@ export default function Orders() {
                 Payment
               </Label>
               <Select value={paymentFilter} onValueChange={(v) => setPaymentFilter(v as typeof paymentFilter)}>
-                <SelectTrigger className="bg-[#0E1A39] border-blue-900 text-white h-9">
+                <SelectTrigger className="bg-[#0E1A39] border-blue-900 text-white h-9" data-testid="select-payment-filter">
                   <SelectValue placeholder="All payments" />
                 </SelectTrigger>
                 <SelectContent className="bg-[#1F2A5C] text-white border-blue-900">

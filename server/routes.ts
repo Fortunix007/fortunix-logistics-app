@@ -318,7 +318,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     requireRole("admin", "ops_manager"),
     async (req: AuthRequest, res) => {
       try {
-        const orderData = insertOrderSchema.parse(req.body);
+        const body = req.body;
+        
+        // Calculate price if not provided
+        let priceBreakdown = body.priceBreakdown;
+        let deliveryFee = body.deliveryFee;
+        
+        if (!priceBreakdown || !deliveryFee) {
+          priceBreakdown = await storage.calculatePrice({
+            pickupAddress: body.pickupAddress,
+            dropoffAddress: body.dropoffAddress,
+            packageSize: body.packageSize || "small",
+            serviceType: body.serviceType || "standard",
+          });
+          deliveryFee = priceBreakdown.total;
+        }
+        
+        // Build full order data with computed fields
+        const orderData: InsertOrder = {
+          pickupContact: body.pickupContact,
+          pickupAddress: body.pickupAddress,
+          dropoffContact: body.dropoffContact,
+          dropoffAddress: body.dropoffAddress,
+          packageDescription: body.packageDescription,
+          packageSize: body.packageSize || "small",
+          packageWeightKg: body.packageWeightKg ?? null,
+          serviceType: body.serviceType || "standard",
+          preferredPickupTime: body.preferredPickupTime ?? null,
+          deliveryNotes: body.deliveryNotes ?? null,
+          priceBreakdown,
+          deliveryFee,
+          paymentMethod: body.paymentMethod || "cash",
+          status: body.riderId ? "driver_assigned" : "pending_assignment",
+          riderId: body.riderId ?? null,
+          customerEmail: body.customerEmail ?? null,
+        };
+        
         const order = await storage.createOrder(orderData);
 
         if (req.user) {
