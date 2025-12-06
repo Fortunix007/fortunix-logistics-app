@@ -34,16 +34,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Plus,
@@ -57,15 +47,32 @@ import {
   Filter,
   X,
   Search,
+  Clock,
+  AlertCircle,
 } from "lucide-react";
 import {
-  insertOrderSchema,
   type Order,
   type Rider,
   type User as UserType,
-  type InsertOrder,
+  type DeliveryStatus,
+  STATUS_DISPLAY_NAMES,
+  VALID_STATUS_TRANSITIONS,
 } from "@shared/schema";
 import { format } from "date-fns";
+
+interface CreateOrderFormData {
+  pickupContactName: string;
+  pickupContactPhone: string;
+  pickupAddress: string;
+  dropoffContactName: string;
+  dropoffContactPhone: string;
+  dropoffAddress: string;
+  packageDescription: string;
+  packageSize: string;
+  serviceType: string;
+  paymentMethod: string;
+  riderId: string | null;
+}
 
 export default function Orders() {
   const { user } = useAuth();
@@ -74,15 +81,24 @@ export default function Orders() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
 
-  // 🔎 search + filters
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | Order["status"]>(
-    "all",
-  );
+  const [statusFilter, setStatusFilter] = useState<"all" | DeliveryStatus>("all");
   const [riderFilter, setRiderFilter] = useState<string>("all");
-  const [paymentFilter, setPaymentFilter] = useState<
-    "all" | "cash" | "transfer" | "pos"
-  >("all");
+  const [paymentFilter, setPaymentFilter] = useState<"all" | "cash" | "transfer" | "pos">("all");
+
+  const [formData, setFormData] = useState<CreateOrderFormData>({
+    pickupContactName: "",
+    pickupContactPhone: "",
+    pickupAddress: "",
+    dropoffContactName: "",
+    dropoffContactPhone: "",
+    dropoffAddress: "",
+    packageDescription: "",
+    packageSize: "small",
+    serviceType: "standard",
+    paymentMethod: "cash",
+    riderId: null,
+  });
 
   const { data: orders, isLoading: ordersLoading } = useQuery<Order[]>({
     queryKey: ["/api/orders"],
@@ -92,28 +108,26 @@ export default function Orders() {
     queryKey: ["/api/riders"],
   });
 
-  const { data: settings } = useQuery<{ defaultDeliveryFee: number }>({
-    queryKey: ["/api/settings"],
-  });
-
-  const form = useForm<InsertOrder>({
-    resolver: zodResolver(insertOrderSchema),
-    defaultValues: {
-      customerName: "",
-      customerPhone: "",
-      pickupAddress: "",
-      dropoffAddress: "",
-      packageDescription: "",
-      deliveryFee: settings?.defaultDeliveryFee || 4250,
-      paymentMethod: "cash",
-      status: "pending",
-      riderId: null,
-    },
-  });
-
   const createOrderMutation = useMutation({
-    mutationFn: async (data: InsertOrder) => {
-      return await apiRequest<Order>("POST", "/api/orders", data);
+    mutationFn: async (data: CreateOrderFormData) => {
+      const payload = {
+        pickupContact: {
+          name: data.pickupContactName,
+          phone: data.pickupContactPhone,
+        },
+        pickupAddress: data.pickupAddress,
+        dropoffContact: {
+          name: data.dropoffContactName,
+          phone: data.dropoffContactPhone,
+        },
+        dropoffAddress: data.dropoffAddress,
+        packageDescription: data.packageDescription,
+        packageSize: data.packageSize,
+        serviceType: data.serviceType,
+        paymentMethod: data.paymentMethod,
+        riderId: data.riderId,
+      };
+      return await apiRequest<Order>("POST", "/api/orders", payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
@@ -124,7 +138,7 @@ export default function Orders() {
         description: "Delivery order has been created successfully",
       });
       setCreateDialogOpen(false);
-      form.reset();
+      resetForm();
     },
     onError: (error: Error) => {
       toast({
@@ -136,13 +150,7 @@ export default function Orders() {
   });
 
   const updateOrderMutation = useMutation({
-    mutationFn: async ({
-      id,
-      data,
-    }: {
-      id: string;
-      data: { status?: string; riderId?: string | null };
-    }) => {
+    mutationFn: async ({ id, data }: { id: string; data: { status?: string; riderId?: string | null } }) => {
       return await apiRequest<Order>("PATCH", `/api/orders/${id}`, data);
     },
     onSuccess: () => {
@@ -151,7 +159,7 @@ export default function Orders() {
       queryClient.invalidateQueries({ queryKey: ["/api/activity"] });
       toast({
         title: "Order updated",
-        description: "Order status has been updated",
+        description: "Order has been updated",
       });
       setDetailsDialogOpen(false);
     },
@@ -166,22 +174,16 @@ export default function Orders() {
 
   const deleteOrderMutation = useMutation({
     mutationFn: async (id: string) => {
-      return await apiRequest<{ success: boolean; message?: string }>(
-        "DELETE",
-        `/api/orders/${id}`,
-      );
+      return await apiRequest<{ success: boolean; message?: string }>("DELETE", `/api/orders/${id}`);
     },
     onSuccess: (_data, id) => {
-      // Always refresh lists & stats after delete
       queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
       queryClient.invalidateQueries({ queryKey: ["/api/activity"] });
-
       if (selectedOrder && selectedOrder.id === id) {
         setDetailsDialogOpen(false);
         setSelectedOrder(null);
       }
-
       toast({
         title: "Order deleted",
         description: "The order has been removed successfully",
@@ -196,43 +198,56 @@ export default function Orders() {
     },
   });
 
+  const resetForm = () => {
+    setFormData({
+      pickupContactName: "",
+      pickupContactPhone: "",
+      pickupAddress: "",
+      dropoffContactName: "",
+      dropoffContactPhone: "",
+      dropoffAddress: "",
+      packageDescription: "",
+      packageSize: "small",
+      serviceType: "standard",
+      paymentMethod: "cash",
+      riderId: null,
+    });
+  };
+
   const handleDeleteOrder = (order: Order) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete order ${order.orderNumber}?`,
-    );
+    const confirmed = window.confirm(`Are you sure you want to delete order ${order.orderNumber}?`);
     if (!confirmed) return;
     deleteOrderMutation.mutate(order.id);
   };
 
-  const onSubmit = (data: InsertOrder) => {
-    createOrderMutation.mutate(data);
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.pickupContactName || !formData.pickupContactPhone || !formData.pickupAddress ||
+        !formData.dropoffContactName || !formData.dropoffContactPhone || !formData.dropoffAddress ||
+        !formData.packageDescription) {
+      toast({
+        title: "Missing fields",
+        description: "Please fill all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+    createOrderMutation.mutate(formData);
   };
 
-  const getStatusBadgeVariant = (status: string) => {
+  const getStatusBadgeVariant = (status: DeliveryStatus): "default" | "secondary" | "outline" | "destructive" => {
     switch (status) {
-      case "delivered":
-        return "default";
+      case "delivered": return "default";
       case "in_transit":
-        return "secondary";
-      case "assigned":
-        return "outline";
-      case "cancelled":
-        return "destructive";
-      default:
-        return "outline";
+      case "near_destination": return "secondary";
+      case "cancelled": return "destructive";
+      case "pending_assignment":
+      case "on_hold": return "outline";
+      default: return "outline";
     }
   };
 
-  const getStatusLabel = (status: string) => {
-    return status
-      .split("_")
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" ");
-  };
-
-  const formatCurrency = (amount: number) => {
-    return `₦${amount.toLocaleString()}`;
-  };
+  const formatCurrency = (amount: number) => `₦${amount.toLocaleString()}`;
 
   const formatPhone = (phone: string) => {
     if (phone.length === 11 && phone.startsWith("0")) {
@@ -247,69 +262,46 @@ export default function Orders() {
     return rider?.user.name || "Unassigned";
   };
 
+  const getValidNextStatuses = (currentStatus: DeliveryStatus): DeliveryStatus[] => {
+    return VALID_STATUS_TRANSITIONS[currentStatus] || [];
+  };
+
   const isAdmin = user?.role === "admin";
 
-  // ✅ FILTERED + SEARCHED ORDERS
   const filteredOrders = useMemo(() => {
     if (!orders) return [];
-
     const term = searchTerm.trim().toLowerCase();
-
     return orders.filter((order) => {
-      // search
       if (term) {
         const riderName = getRiderName(order.riderId);
         const haystack = (
-          order.customerName +
-          " " +
-          order.customerPhone +
-          " " +
-          order.pickupAddress +
-          " " +
-          order.dropoffAddress +
-          " " +
-          order.orderNumber +
-          " " +
+          order.pickupContact.name + " " +
+          order.pickupContact.phone + " " +
+          order.dropoffContact.name + " " +
+          order.dropoffContact.phone + " " +
+          order.pickupAddress + " " +
+          order.dropoffAddress + " " +
+          order.orderNumber + " " +
           riderName
-        )
-          .toLowerCase()
-          .trim();
-
+        ).toLowerCase().trim();
         if (!haystack.includes(term)) return false;
       }
-
-      // status filter
-      if (statusFilter !== "all" && order.status !== statusFilter) {
-        return false;
-      }
-
-      // payment filter
-      if (paymentFilter !== "all" && order.paymentMethod !== paymentFilter) {
-        return false;
-      }
-
-      // rider filter
-      if (riderFilter === "unassigned" && order.riderId !== null) {
-        return false;
-      }
-      if (riderFilter !== "all" && riderFilter !== "unassigned") {
-        if (order.riderId !== riderFilter) return false;
-      }
-
+      if (statusFilter !== "all" && order.status !== statusFilter) return false;
+      if (paymentFilter !== "all" && order.paymentMethod !== paymentFilter) return false;
+      if (riderFilter === "unassigned" && order.riderId !== null) return false;
+      if (riderFilter !== "all" && riderFilter !== "unassigned" && order.riderId !== riderFilter) return false;
       return true;
     });
   }, [orders, searchTerm, statusFilter, riderFilter, paymentFilter, riders]);
 
+  const pendingAssignmentOrders = orders?.filter(o => o.status === "pending_assignment" || o.status === "on_hold") || [];
   const totalOrders = orders?.length ?? 0;
   const visibleOrders = filteredOrders.length;
 
   return (
     <div className="min-h-screen bg-[#001F4D] text-white">
       <Navbar />
-
-      {/* Same container as Navbar & Dashboard */}
       <div className="container mx-auto px-4 py-6 md:px-6 lg:px-8">
-        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
           <div>
             <h1 className="text-4xl font-extrabold tracking-tight">Orders</h1>
@@ -325,7 +317,7 @@ export default function Orders() {
 
           <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="gap-2 bg-[#003B95] hover:bg-[#002F75] text-white px-5 py-2 rounded-lg shadow-md">
+              <Button className="gap-2 bg-[#003B95] hover:bg-[#002F75] text-white px-5 py-2 rounded-lg shadow-md" data-testid="button-new-order">
                 <Plus className="h-4 w-4" />
                 New Order
               </Button>
@@ -338,253 +330,203 @@ export default function Orders() {
                 </DialogDescription>
               </DialogHeader>
 
-              <Form {...form}>
-                <form
-                  onSubmit={form.handleSubmit(onSubmit)}
-                  className="space-y-4"
-                >
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Customer Details */}
-                    <div className="space-y-4">
-                      <h3 className="font-semibold text-sm text-blue-200 flex items-center gap-2">
-                        <User className="h-4 w-4" />
-                        Customer Details
-                      </h3>
-
-                      <FormField
-                        control={form.control}
-                        name="customerName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Customer Name *</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                className="bg-[#0E1A39] border-blue-900 text-white"
-                                data-testid="input-customer-name"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="customerPhone"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Phone Number *</FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder="0803 XXX XXXX"
-                                {...field}
-                                className="bg-[#0E1A39] border-blue-900 text-white"
-                                data-testid="input-customer-phone"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="pickupAddress"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Pickup Address *</FormLabel>
-                            <FormControl>
-                              <Textarea
-                                placeholder="Full pickup address in Lagos"
-                                className="min-h-20 bg-[#0E1A39] border-blue-900 text-white"
-                                {...field}
-                                data-testid="input-pickup-address"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
+              <form onSubmit={onSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-4">
+                    <h3 className="font-semibold text-sm text-blue-200 flex items-center gap-2">
+                      <User className="h-4 w-4" />
+                      Pickup Details
+                    </h3>
+                    <div>
+                      <Label className="text-blue-200">Pickup Name *</Label>
+                      <Input
+                        value={formData.pickupContactName}
+                        onChange={(e) => setFormData({...formData, pickupContactName: e.target.value})}
+                        className="bg-[#0E1A39] border-blue-900 text-white mt-1"
+                        data-testid="input-pickup-name"
                       />
                     </div>
-
-                    {/* Delivery Details */}
-                    <div className="space-y-4">
-                      <h3 className="font-semibold text-sm text-blue-200 flex items-center gap-2">
-                        <Package className="h-4 w-4" />
-                        Delivery Details
-                      </h3>
-
-                      <FormField
-                        control={form.control}
-                        name="dropoffAddress"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Drop-off Address *</FormLabel>
-                            <FormControl>
-                              <Textarea
-                                placeholder="Full delivery address in Lagos"
-                                className="min-h-20 bg-[#0E1A39] border-blue-900 text-white"
-                                {...field}
-                                data-testid="input-dropoff-address"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
+                    <div>
+                      <Label className="text-blue-200">Pickup Phone *</Label>
+                      <Input
+                        placeholder="0803 XXX XXXX"
+                        value={formData.pickupContactPhone}
+                        onChange={(e) => setFormData({...formData, pickupContactPhone: e.target.value})}
+                        className="bg-[#0E1A39] border-blue-900 text-white mt-1"
+                        data-testid="input-pickup-phone"
                       />
-
-                      <FormField
-                        control={form.control}
-                        name="packageDescription"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Package Description *</FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder="e.g., Documents, Electronics"
-                                {...field}
-                                className="bg-[#0E1A39] border-blue-900 text-white"
-                                data-testid="input-package-description"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <div className="grid grid-cols-2 gap-3">
-                        <FormField
-                          control={form.control}
-                          name="deliveryFee"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Delivery Fee (₦) *</FormLabel>
-                              <FormControl>
-                                <Input
-                                  type="number"
-                                  {...field}
-                                  onChange={(e) =>
-                                    field.onChange(Number(e.target.value))
-                                  }
-                                  className="bg-[#0E1A39] border-blue-900 text-white"
-                                  data-testid="input-delivery-fee"
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-
-                        <FormField
-                          control={form.control}
-                          name="paymentMethod"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Payment *</FormLabel>
-                              <Select
-                                onValueChange={field.onChange}
-                                defaultValue={field.value}
-                              >
-                                <FormControl>
-                                  <SelectTrigger
-                                    className="bg-[#0E1A39] border-blue-900 text-white"
-                                    data-testid="select-payment-method"
-                                  >
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                </FormControl>
-                                <SelectContent className="bg-[#1F2A5C] text-white border-blue-900">
-                                  <SelectItem value="cash">Cash</SelectItem>
-                                  <SelectItem value="transfer">
-                                    Transfer
-                                  </SelectItem>
-                                  <SelectItem value="pos">POS</SelectItem>
-                                </SelectContent>
-                              </Select>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </div>
-
-                      <FormField
-                        control={form.control}
-                        name="riderId"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Assign Rider</FormLabel>
-                            <Select
-                              onValueChange={(value) =>
-                                field.onChange(
-                                  value === "unassigned" ? null : value,
-                                )
-                              }
-                              defaultValue={field.value || "unassigned"}
-                            >
-                              <FormControl>
-                                <SelectTrigger
-                                  className="bg-[#0E1A39] border-blue-900 text-white"
-                                  data-testid="select-rider"
-                                >
-                                  <SelectValue />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent className="bg-[#1F2A5C] text-white border-blue-900">
-                                <SelectItem value="unassigned">
-                                  Unassigned
-                                </SelectItem>
-                                {riders
-                                  ?.filter((r) => r.isActive)
-                                  .map((rider) => (
-                                    <SelectItem key={rider.id} value={rider.id}>
-                                      {rider.user.name} ({rider.bikePlate})
-                                    </SelectItem>
-                                  ))}
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
+                    </div>
+                    <div>
+                      <Label className="text-blue-200">Pickup Address *</Label>
+                      <Textarea
+                        placeholder="Full pickup address in Lagos"
+                        value={formData.pickupAddress}
+                        onChange={(e) => setFormData({...formData, pickupAddress: e.target.value})}
+                        className="min-h-20 bg-[#0E1A39] border-blue-900 text-white mt-1"
+                        data-testid="input-pickup-address"
                       />
                     </div>
                   </div>
 
-                  <DialogFooter>
-                    <Button
-                      type="submit"
-                      disabled={createOrderMutation.isPending}
-                      className="bg-[#003B95] hover:bg-[#002F75] text-white px-6"
-                      data-testid="button-submit-order"
+                  <div className="space-y-4">
+                    <h3 className="font-semibold text-sm text-blue-200 flex items-center gap-2">
+                      <Package className="h-4 w-4" />
+                      Dropoff Details
+                    </h3>
+                    <div>
+                      <Label className="text-blue-200">Dropoff Name *</Label>
+                      <Input
+                        value={formData.dropoffContactName}
+                        onChange={(e) => setFormData({...formData, dropoffContactName: e.target.value})}
+                        className="bg-[#0E1A39] border-blue-900 text-white mt-1"
+                        data-testid="input-dropoff-name"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-blue-200">Dropoff Phone *</Label>
+                      <Input
+                        placeholder="0803 XXX XXXX"
+                        value={formData.dropoffContactPhone}
+                        onChange={(e) => setFormData({...formData, dropoffContactPhone: e.target.value})}
+                        className="bg-[#0E1A39] border-blue-900 text-white mt-1"
+                        data-testid="input-dropoff-phone"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-blue-200">Dropoff Address *</Label>
+                      <Textarea
+                        placeholder="Full delivery address in Lagos"
+                        value={formData.dropoffAddress}
+                        onChange={(e) => setFormData({...formData, dropoffAddress: e.target.value})}
+                        className="min-h-20 bg-[#0E1A39] border-blue-900 text-white mt-1"
+                        data-testid="input-dropoff-address"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-blue-900">
+                  <div>
+                    <Label className="text-blue-200">Package Description *</Label>
+                    <Input
+                      placeholder="e.g., Documents, Electronics"
+                      value={formData.packageDescription}
+                      onChange={(e) => setFormData({...formData, packageDescription: e.target.value})}
+                      className="bg-[#0E1A39] border-blue-900 text-white mt-1"
+                      data-testid="input-package-description"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label className="text-blue-200">Package Size</Label>
+                      <Select value={formData.packageSize} onValueChange={(v) => setFormData({...formData, packageSize: v})}>
+                        <SelectTrigger className="bg-[#0E1A39] border-blue-900 text-white mt-1" data-testid="select-package-size">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#1F2A5C] text-white border-blue-900">
+                          <SelectItem value="small">Small</SelectItem>
+                          <SelectItem value="medium">Medium</SelectItem>
+                          <SelectItem value="large">Large</SelectItem>
+                          <SelectItem value="extra_large">Extra Large</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-blue-200">Service Type</Label>
+                      <Select value={formData.serviceType} onValueChange={(v) => setFormData({...formData, serviceType: v})}>
+                        <SelectTrigger className="bg-[#0E1A39] border-blue-900 text-white mt-1" data-testid="select-service-type">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#1F2A5C] text-white border-blue-900">
+                          <SelectItem value="standard">Standard</SelectItem>
+                          <SelectItem value="express">Express</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-blue-200">Payment Method</Label>
+                    <Select value={formData.paymentMethod} onValueChange={(v) => setFormData({...formData, paymentMethod: v})}>
+                      <SelectTrigger className="bg-[#0E1A39] border-blue-900 text-white mt-1" data-testid="select-payment-method">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-[#1F2A5C] text-white border-blue-900">
+                        <SelectItem value="cash">Cash</SelectItem>
+                        <SelectItem value="transfer">Transfer</SelectItem>
+                        <SelectItem value="pos">POS</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label className="text-blue-200">Assign Rider</Label>
+                    <Select 
+                      value={formData.riderId || "unassigned"} 
+                      onValueChange={(v) => setFormData({...formData, riderId: v === "unassigned" ? null : v})}
                     >
-                      {createOrderMutation.isPending
-                        ? "Creating..."
-                        : "Create Order"}
-                    </Button>
-                  </DialogFooter>
-                </form>
-              </Form>
+                      <SelectTrigger className="bg-[#0E1A39] border-blue-900 text-white mt-1" data-testid="select-rider">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-[#1F2A5C] text-white border-blue-900">
+                        <SelectItem value="unassigned">Unassigned</SelectItem>
+                        {riders?.filter((r) => r.isActive).map((rider) => (
+                          <SelectItem key={rider.id} value={rider.id}>
+                            {rider.user.name} ({rider.bikePlate})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <DialogFooter>
+                  <Button
+                    type="submit"
+                    disabled={createOrderMutation.isPending}
+                    className="bg-[#003B95] hover:bg-[#002F75] text-white px-6"
+                    data-testid="button-submit-order"
+                  >
+                    {createOrderMutation.isPending ? "Creating..." : "Create Order"}
+                  </Button>
+                </DialogFooter>
+              </form>
             </DialogContent>
           </Dialog>
         </div>
 
-        {/* 🔍 Search & Filters Row */}
+        {pendingAssignmentOrders.length > 0 && (
+          <Card className="bg-[#FF8B00]/10 border-[#FF8B00] mb-6">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <AlertCircle className="h-5 w-5 text-[#FF8B00]" />
+                <div>
+                  <p className="font-semibold text-[#FF8B00]">
+                    {pendingAssignmentOrders.length} order{pendingAssignmentOrders.length > 1 ? 's' : ''} awaiting assignment
+                  </p>
+                  <p className="text-sm text-blue-200">
+                    Click on an order to assign a rider
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         <div className="mb-6 space-y-3">
           <div className="flex flex-col md:flex-row gap-3 md:items-center">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-blue-300" />
               <Input
-                placeholder="Search by customer, phone, route, rider or order #"
+                placeholder="Search by name, phone, route, rider or order #"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-9 bg-[#0E1A39] border-blue-900 text-white placeholder:text-blue-300/70"
+                data-testid="input-search"
               />
             </div>
-
-            {(searchTerm ||
-              statusFilter !== "all" ||
-              riderFilter !== "all" ||
-              paymentFilter !== "all") && (
+            {(searchTerm || statusFilter !== "all" || riderFilter !== "all" || paymentFilter !== "all") && (
               <Button
                 variant="outline"
                 size="sm"
@@ -603,42 +545,36 @@ export default function Orders() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-            {/* Status filter */}
             <div>
               <Label className="text-xs text-blue-200 flex items-center gap-1 mb-1">
                 <Filter className="h-3 w-3" />
                 Status
               </Label>
-              <Select
-                value={statusFilter}
-                onValueChange={(value) =>
-                  setStatusFilter(value as typeof statusFilter)
-                }
-              >
+              <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}>
                 <SelectTrigger className="bg-[#0E1A39] border-blue-900 text-white h-9">
                   <SelectValue placeholder="All statuses" />
                 </SelectTrigger>
                 <SelectContent className="bg-[#1F2A5C] text-white border-blue-900">
                   <SelectItem value="all">All</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="assigned">Assigned</SelectItem>
+                  <SelectItem value="pending_assignment">Pending Assignment</SelectItem>
+                  <SelectItem value="on_hold">On Hold</SelectItem>
+                  <SelectItem value="driver_assigned">Driver Assigned</SelectItem>
+                  <SelectItem value="en_route_pickup">En Route to Pickup</SelectItem>
+                  <SelectItem value="collected">Collected</SelectItem>
                   <SelectItem value="in_transit">In Transit</SelectItem>
+                  <SelectItem value="near_destination">Near Destination</SelectItem>
                   <SelectItem value="delivered">Delivered</SelectItem>
                   <SelectItem value="cancelled">Cancelled</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
-            {/* Rider filter */}
             <div>
               <Label className="text-xs text-blue-200 flex items-center gap-1 mb-1">
                 <User className="h-3 w-3" />
                 Rider
               </Label>
-              <Select
-                value={riderFilter}
-                onValueChange={(value) => setRiderFilter(value)}
-              >
+              <Select value={riderFilter} onValueChange={(v) => setRiderFilter(v)}>
                 <SelectTrigger className="bg-[#0E1A39] border-blue-900 text-white h-9">
                   <SelectValue placeholder="All riders" />
                 </SelectTrigger>
@@ -654,18 +590,12 @@ export default function Orders() {
               </Select>
             </div>
 
-            {/* Payment filter */}
             <div>
               <Label className="text-xs text-blue-200 flex items-center gap-1 mb-1">
                 <Package className="h-3 w-3" />
                 Payment
               </Label>
-              <Select
-                value={paymentFilter}
-                onValueChange={(value) =>
-                  setPaymentFilter(value as typeof paymentFilter)
-                }
-              >
+              <Select value={paymentFilter} onValueChange={(v) => setPaymentFilter(v as typeof paymentFilter)}>
                 <SelectTrigger className="bg-[#0E1A39] border-blue-900 text-white h-9">
                   <SelectValue placeholder="All payments" />
                 </SelectTrigger>
@@ -680,7 +610,6 @@ export default function Orders() {
           </div>
         </div>
 
-        {/* Orders Table - Desktop */}
         <Card className="hidden md:block bg-[#1F2A5C] border border-blue-900 text-white shadow-lg">
           <CardContent className="p-0">
             <Table>
@@ -688,11 +617,11 @@ export default function Orders() {
                 <TableRow>
                   <TableHead className="w-24">Order #</TableHead>
                   <TableHead className="w-32">Date/Time</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Route</TableHead>
+                  <TableHead>Pickup</TableHead>
+                  <TableHead>Dropoff</TableHead>
                   <TableHead>Rider</TableHead>
                   <TableHead className="w-24">Fee</TableHead>
-                  <TableHead className="w-28">Status</TableHead>
+                  <TableHead className="w-32">Status</TableHead>
                   <TableHead className="w-24 text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -705,7 +634,7 @@ export default function Orders() {
                       </TableCell>
                     </TableRow>
                   ))
-                ) : filteredOrders && filteredOrders.length > 0 ? (
+                ) : filteredOrders.length > 0 ? (
                   filteredOrders.map((order) => (
                     <TableRow
                       key={order.id}
@@ -716,42 +645,27 @@ export default function Orders() {
                       }}
                       data-testid={`row-order-${order.id}`}
                     >
-                      <TableCell className="font-mono text-sm text-blue-100">
-                        {order.orderNumber}
-                      </TableCell>
+                      <TableCell className="font-mono text-sm text-blue-100">{order.orderNumber}</TableCell>
                       <TableCell className="text-sm text-blue-200">
                         {format(new Date(order.createdAt), "MMM dd, HH:mm")}
                       </TableCell>
                       <TableCell>
                         <div>
-                          <p className="font-medium text-sm text-white">
-                            {order.customerName}
-                          </p>
-                          <p className="text-xs text-blue-300">
-                            {formatPhone(order.customerPhone)}
-                          </p>
+                          <p className="font-medium text-sm text-white">{order.pickupContact.name}</p>
+                          <p className="text-xs text-blue-300">{order.pickupAddress.split(",")[0]}</p>
                         </div>
-                      </TableCell>
-                      <TableCell className="text-sm max-w-xs text-blue-200">
-                        <div className="flex items-start gap-1">
-                          <span className="truncate">
-                            {order.pickupAddress.split(",")[0]}
-                          </span>
-                          <ArrowRight className="h-3 w-3 mt-1 shrink-0 text-blue-300" />
-                          <span className="truncate">
-                            {order.dropoffAddress.split(",")[0]}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-sm text-white">
-                        {getRiderName(order.riderId)}
-                      </TableCell>
-                      <TableCell className="font-semibold text-sm text-blue-100">
-                        {formatCurrency(order.deliveryFee)}
                       </TableCell>
                       <TableCell>
+                        <div>
+                          <p className="font-medium text-sm text-white">{order.dropoffContact.name}</p>
+                          <p className="text-xs text-blue-300">{order.dropoffAddress.split(",")[0]}</p>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-sm text-white">{getRiderName(order.riderId)}</TableCell>
+                      <TableCell className="font-semibold text-sm text-blue-100">{formatCurrency(order.deliveryFee)}</TableCell>
+                      <TableCell>
                         <Badge variant={getStatusBadgeVariant(order.status)}>
-                          {getStatusLabel(order.status)}
+                          {STATUS_DISPLAY_NAMES[order.status]}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
@@ -789,10 +703,7 @@ export default function Orders() {
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell
-                      colSpan={8}
-                      className="text-center py-12 text-blue-200"
-                    >
+                    <TableCell colSpan={8} className="text-center py-12 text-blue-200">
                       <Package className="h-12 w-12 mx-auto mb-3 opacity-50" />
                       <p>No orders match your filters.</p>
                     </TableCell>
@@ -803,7 +714,6 @@ export default function Orders() {
           </CardContent>
         </Card>
 
-        {/* Orders Cards - Mobile */}
         <div className="md:hidden space-y-3">
           {ordersLoading ? (
             Array.from({ length: 3 }).map((_, i) => (
@@ -813,7 +723,7 @@ export default function Orders() {
                 </CardContent>
               </Card>
             ))
-          ) : filteredOrders && filteredOrders.length > 0 ? (
+          ) : filteredOrders.length > 0 ? (
             filteredOrders.map((order) => (
               <Card
                 key={order.id}
@@ -827,55 +737,44 @@ export default function Orders() {
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="font-mono text-sm font-semibold text-blue-100">
-                        {order.orderNumber}
-                      </p>
+                      <p className="font-mono text-sm font-semibold text-blue-100">{order.orderNumber}</p>
                       <p className="text-xs text-blue-300">
-                        {format(
-                          new Date(order.createdAt),
-                          "MMM dd, yyyy • HH:mm",
-                        )}
+                        {format(new Date(order.createdAt), "MMM dd, yyyy • HH:mm")}
                       </p>
                     </div>
                     <Badge variant={getStatusBadgeVariant(order.status)}>
-                      {getStatusLabel(order.status)}
+                      {STATUS_DISPLAY_NAMES[order.status]}
                     </Badge>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-3 pt-0">
-                  <div>
-                    <p className="font-medium text-white">
-                      {order.customerName}
-                    </p>
-                    <p className="text-sm text-blue-300">
-                      {formatPhone(order.customerPhone)}
-                    </p>
+                  <div className="grid grid-cols-2 gap-2 text-sm">
+                    <div>
+                      <p className="text-xs text-blue-400">Pickup</p>
+                      <p className="font-medium text-white">{order.pickupContact.name}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-blue-400">Dropoff</p>
+                      <p className="font-medium text-white">{order.dropoffContact.name}</p>
+                    </div>
                   </div>
-
                   <div className="space-y-1 text-sm">
                     <div className="flex gap-2">
                       <MapPin className="h-4 w-4 text-blue-300 shrink-0 mt-0.5" />
-                      <span className="text-blue-100">
-                        {order.pickupAddress}
-                      </span>
+                      <span className="text-blue-100">{order.pickupAddress}</span>
                     </div>
                     <div className="flex gap-2">
-                      <MapPin className="h-4 w-4 text-blue-400 shrink-0 mt-0.5" />
-                      <span className="text-blue-100">
-                        {order.dropoffAddress}
-                      </span>
+                      <ArrowRight className="h-4 w-4 text-[#FF8B00] shrink-0 mt-0.5" />
+                      <span className="text-blue-100">{order.dropoffAddress}</span>
                     </div>
                   </div>
-
                   <div className="flex items-center justify-between pt-2 border-t border-blue-900">
                     <div className="flex items-center gap-2 text-sm text-blue-200">
                       <User className="h-4 w-4" />
                       {getRiderName(order.riderId)}
                     </div>
                     <div className="flex items-center gap-2">
-                      <p className="font-bold text-blue-100">
-                        {formatCurrency(order.deliveryFee)}
-                      </p>
+                      <p className="font-bold text-blue-100">{formatCurrency(order.deliveryFee)}</p>
                       {isAdmin && (
                         <Button
                           variant="outline"
@@ -906,89 +805,100 @@ export default function Orders() {
           )}
         </div>
 
-        {/* Order Details Dialog */}
         {selectedOrder && (
           <Dialog open={detailsDialogOpen} onOpenChange={setDetailsDialogOpen}>
             <DialogContent className="max-w-2xl bg-[#1F2A5C] text-white border border-blue-900">
               <DialogHeader>
-                <DialogTitle className="flex items-center justify-between">
+                <DialogTitle className="flex items-center justify-between gap-2 flex-wrap">
                   <span>Order {selectedOrder.orderNumber}</span>
                   <Badge variant={getStatusBadgeVariant(selectedOrder.status)}>
-                    {getStatusLabel(selectedOrder.status)}
+                    {STATUS_DISPLAY_NAMES[selectedOrder.status]}
                   </Badge>
                 </DialogTitle>
                 <DialogDescription className="text-blue-200">
                   Created {format(new Date(selectedOrder.createdAt), "PPp")}
+                  {selectedOrder.trackingCode && (
+                    <span className="ml-2">• Tracking: {selectedOrder.trackingCode}</span>
+                  )}
                 </DialogDescription>
               </DialogHeader>
 
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-3">
-                    <div>
-                      <p className="text-sm font-semibold text-blue-200 mb-1">
-                        Customer
-                      </p>
-                      <p className="font-medium">
-                        {selectedOrder.customerName}
-                      </p>
-                      <p className="text-sm text-blue-300 flex items-center gap-1">
+                    <div className="p-3 bg-[#0E1A39] rounded-md">
+                      <p className="text-sm font-semibold text-blue-200 mb-1">Pickup Contact</p>
+                      <p className="font-medium">{selectedOrder.pickupContact.name}</p>
+                      <a href={`tel:${selectedOrder.pickupContact.phone}`} className="text-sm text-[#FF8B00] flex items-center gap-1">
                         <Phone className="h-3 w-3" />
-                        {formatPhone(selectedOrder.customerPhone)}
-                      </p>
+                        {formatPhone(selectedOrder.pickupContact.phone)}
+                      </a>
                     </div>
-
                     <div>
-                      <p className="text-sm font-semibold text-blue-200 mb-1">
-                        Pickup Address
-                      </p>
+                      <p className="text-sm font-semibold text-blue-200 mb-1">Pickup Address</p>
                       <p className="text-sm">{selectedOrder.pickupAddress}</p>
                     </div>
                   </div>
 
                   <div className="space-y-3">
-                    <div>
-                      <p className="text-sm font-semibold text-blue-200 mb-1">
-                        Package
-                      </p>
-                      <p className="text-sm">
-                        {selectedOrder.packageDescription}
-                      </p>
+                    <div className="p-3 bg-[#0E1A39] rounded-md">
+                      <p className="text-sm font-semibold text-blue-200 mb-1">Dropoff Contact</p>
+                      <p className="font-medium">{selectedOrder.dropoffContact.name}</p>
+                      <a href={`tel:${selectedOrder.dropoffContact.phone}`} className="text-sm text-[#FF8B00] flex items-center gap-1">
+                        <Phone className="h-3 w-3" />
+                        {formatPhone(selectedOrder.dropoffContact.phone)}
+                      </a>
                     </div>
-
                     <div>
-                      <p className="text-sm font-semibold text-blue-200 mb-1">
-                        Drop-off Address
-                      </p>
+                      <p className="text-sm font-semibold text-blue-200 mb-1">Dropoff Address</p>
                       <p className="text-sm">{selectedOrder.dropoffAddress}</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 pt-2 border-t border-blue-900">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2 border-t border-blue-900">
                   <div>
-                    <p className="text-sm font-semibold text-blue-200 mb-1">
-                      Delivery Fee
-                    </p>
-                    <p className="text-lg font-bold text-blue-100">
-                      {formatCurrency(selectedOrder.deliveryFee)}
-                    </p>
+                    <p className="text-sm font-semibold text-blue-200 mb-1">Package</p>
+                    <p className="text-sm">{selectedOrder.packageDescription}</p>
+                    <p className="text-xs text-blue-300 capitalize">{selectedOrder.packageSize} • {selectedOrder.serviceType}</p>
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-blue-200 mb-1">
-                      Payment Method
-                    </p>
-                    <p className="text-sm capitalize">
-                      {selectedOrder.paymentMethod}
-                    </p>
+                    <p className="text-sm font-semibold text-blue-200 mb-1">Fee</p>
+                    <p className="text-lg font-bold text-[#FF8B00]">{formatCurrency(selectedOrder.deliveryFee)}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-blue-200 mb-1">Payment</p>
+                    <p className="text-sm capitalize">{selectedOrder.paymentMethod}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-blue-200 mb-1">Rider</p>
+                    <p className="text-sm">{getRiderName(selectedOrder.riderId)}</p>
                   </div>
                 </div>
+
+                {selectedOrder.deliveryProof && (
+                  <div className="pt-2 border-t border-blue-900">
+                    <p className="text-sm font-semibold text-blue-200 mb-2">Delivery Proof</p>
+                    <div className="p-3 bg-green-900/20 border border-green-700 rounded-md">
+                      <p className="text-sm text-green-300">
+                        Received by: {selectedOrder.deliveryProof.recipientName}
+                      </p>
+                      {selectedOrder.deliveryProof.notes && (
+                        <p className="text-xs text-blue-300 mt-1">{selectedOrder.deliveryProof.notes}</p>
+                      )}
+                      <p className="text-xs text-blue-400 mt-1 flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        {format(new Date(selectedOrder.deliveryProof.capturedAt), "PPp")}
+                      </p>
+                    </div>
+                  </div>
+                )}
 
                 <div className="space-y-3 pt-2 border-t border-blue-900">
                   <div>
                     <Label className="text-blue-200">Update Status</Label>
                     <Select
-                      defaultValue={selectedOrder.status}
+                      value={selectedOrder.status}
                       onValueChange={(value) => {
                         updateOrderMutation.mutate({
                           id: selectedOrder.id,
@@ -996,18 +906,18 @@ export default function Orders() {
                         });
                       }}
                     >
-                      <SelectTrigger
-                        className="bg-[#0E1A39] border-blue-900 text-white mt-1"
-                        data-testid="select-update-status"
-                      >
+                      <SelectTrigger className="bg-[#0E1A39] border-blue-900 text-white mt-1" data-testid="select-update-status">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="bg-[#1F2A5C] text-white border-blue-900">
-                        <SelectItem value="pending">Pending</SelectItem>
-                        <SelectItem value="assigned">Assigned</SelectItem>
-                        <SelectItem value="in_transit">In Transit</SelectItem>
-                        <SelectItem value="delivered">Delivered</SelectItem>
-                        <SelectItem value="cancelled">Cancelled</SelectItem>
+                        <SelectItem value={selectedOrder.status}>
+                          {STATUS_DISPLAY_NAMES[selectedOrder.status]} (current)
+                        </SelectItem>
+                        {getValidNextStatuses(selectedOrder.status).map((status) => (
+                          <SelectItem key={status} value={status}>
+                            {STATUS_DISPLAY_NAMES[status]}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
@@ -1015,31 +925,24 @@ export default function Orders() {
                   <div>
                     <Label className="text-blue-200">Reassign Rider</Label>
                     <Select
-                      defaultValue={selectedOrder.riderId || "unassigned"}
+                      value={selectedOrder.riderId || "unassigned"}
                       onValueChange={(value) => {
                         updateOrderMutation.mutate({
                           id: selectedOrder.id,
-                          data: {
-                            riderId: value === "unassigned" ? null : value,
-                          },
+                          data: { riderId: value === "unassigned" ? null : value },
                         });
                       }}
                     >
-                      <SelectTrigger
-                        className="bg-[#0E1A39] border-blue-900 text-white mt-1"
-                        data-testid="select-reassign-rider"
-                      >
+                      <SelectTrigger className="bg-[#0E1A39] border-blue-900 text-white mt-1" data-testid="select-reassign-rider">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="bg-[#1F2A5C] text-white border-blue-900">
                         <SelectItem value="unassigned">Unassigned</SelectItem>
-                        {riders
-                          ?.filter((r) => r.isActive)
-                          .map((rider) => (
-                            <SelectItem key={rider.id} value={rider.id}>
-                              {rider.user.name} ({rider.bikePlate})
-                            </SelectItem>
-                          ))}
+                        {riders?.filter((r) => r.isActive).map((rider) => (
+                          <SelectItem key={rider.id} value={rider.id}>
+                            {rider.user.name} ({rider.bikePlate})
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
