@@ -140,36 +140,26 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ===============================
-  // BOOKING FORM LOGIC (DO NOT MODIFY)
+  // BOOKING FORM LOGIC - Enhanced with Live Pricing
   // ===============================
 
   const bookingForm = document.getElementById("bookingForm");
   const bookingAlert = document.getElementById("bookingAlert");
-  let submitBtn = document.getElementById("submitBtn");
+  let submitBtn = bookingForm ? bookingForm.querySelector('button[type="submit"]') : null;
 
   if (!bookingForm) {
     console.warn("[Fortunix Website] bookingForm not found.");
     return;
   }
 
-  // Fallback: grab the submit button inside the form if no #submitBtn id
-  if (!submitBtn) {
-    submitBtn = bookingForm.querySelector('button[type="submit"]');
-  }
-
-  // Capture the original button HTML to restore it after submission
   const originalButtonHTML = submitBtn ? submitBtn.innerHTML : "";
+  let currentPriceEstimate = null;
 
   console.log("[Fortunix Website] Script loaded. API:", API_ENDPOINT);
 
   function setAlert(type, message) {
     if (!bookingAlert) return;
-    bookingAlert.classList.remove(
-      "d-none",
-      "alert-success",
-      "alert-danger",
-      "alert-info",
-    );
+    bookingAlert.classList.remove("d-none", "alert-success", "alert-danger", "alert-info");
     if (type === "success") {
       bookingAlert.classList.add("alert-success");
     } else if (type === "error") {
@@ -181,38 +171,113 @@ document.addEventListener("DOMContentLoaded", () => {
     bookingAlert.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function mapPaymentMethod(frontValue) {
-    switch (frontValue) {
-      case "Cash":
-      case "Cash on Delivery":
-        return "cash";
-      case "Bank Transfer":
-      case "Transfer":
-        return "transfer";
-      case "POS":
-        return "pos";
-      default:
-        return "cash";
+  function formatCurrency(amount) {
+    return "₦" + Math.round(amount).toLocaleString("en-NG");
+  }
+
+  // ========== LIVE PRICE ESTIMATION ==========
+  async function updatePriceEstimate() {
+    const pickupAddress = document.getElementById("pickupAddress")?.value?.trim() || "";
+    const dropoffAddress = document.getElementById("dropoffAddress")?.value?.trim() || "";
+    const packageSize = document.getElementById("packageSize")?.value || "";
+    const serviceType = document.getElementById("serviceType")?.value || "standard";
+
+    const priceSection = document.getElementById("priceEstimateSection");
+    
+    if (!pickupAddress || !dropoffAddress || !packageSize) {
+      if (priceSection) priceSection.style.display = "none";
+      currentPriceEstimate = null;
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/public/estimates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pickupAddress,
+          dropoffAddress,
+          packageSize,
+          serviceType
+        })
+      });
+
+      if (!res.ok) throw new Error("Estimate failed");
+      
+      const data = await res.json();
+      
+      if (!data.success || !data.priceBreakdown) {
+        throw new Error("Invalid estimate response");
+      }
+      
+      const breakdown = data.priceBreakdown;
+      
+      const total = typeof breakdown.total === 'number' ? breakdown.total : 0;
+      const distanceKm = typeof breakdown.estimatedDistanceKm === 'number' ? breakdown.estimatedDistanceKm : 0;
+      const baseFare = typeof breakdown.baseFare === 'number' ? breakdown.baseFare : 0;
+      const distanceCharge = typeof breakdown.distanceCharge === 'number' ? breakdown.distanceCharge : 0;
+      const packageSurcharge = typeof breakdown.packageSurcharge === 'number' ? breakdown.packageSurcharge : 0;
+      const serviceMultiplier = typeof breakdown.serviceMultiplier === 'number' ? breakdown.serviceMultiplier : 1;
+      
+      currentPriceEstimate = {
+        totalPrice: total,
+        distanceKm: distanceKm,
+        breakdown
+      };
+
+      if (priceSection) {
+        priceSection.style.display = "block";
+        document.getElementById("priceEstimateValue").textContent = formatCurrency(total);
+        document.getElementById("priceEstimateDistance").textContent = `~${distanceKm.toFixed(1)} km`;
+        
+        document.getElementById("breakdownBase").textContent = formatCurrency(baseFare);
+        document.getElementById("breakdownDistance").textContent = formatCurrency(distanceCharge);
+        document.getElementById("breakdownPackage").textContent = formatCurrency(packageSurcharge);
+        document.getElementById("breakdownService").textContent = serviceMultiplier > 1 ? `${serviceMultiplier}x (Express)` : "1x (Standard)";
+      }
+    } catch (err) {
+      console.log("[Fortunix] Price estimate unavailable:", err.message);
+      if (priceSection) priceSection.style.display = "none";
+      currentPriceEstimate = null;
     }
   }
 
+  // Debounced price estimation
+  let priceTimeout = null;
+  function debouncedPriceUpdate() {
+    if (priceTimeout) clearTimeout(priceTimeout);
+    priceTimeout = setTimeout(updatePriceEstimate, 500);
+  }
+
+  // Listen for changes to trigger price update
+  ["pickupAddress", "dropoffAddress", "packageSize", "serviceType"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("input", debouncedPriceUpdate);
+      el.addEventListener("change", debouncedPriceUpdate);
+    }
+  });
+
+  // Set minimum date to today
+  const deliveryDateEl = document.getElementById("deliveryDate");
+  if (deliveryDateEl) {
+    const today = new Date().toISOString().split("T")[0];
+    deliveryDateEl.setAttribute("min", today);
+    deliveryDateEl.value = today;
+  }
+
+  // ========== FORM SUBMISSION ==========
   bookingForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    // Match only the fields that actually exist in the HTML
     const requiredIds = [
-      "fullName",
-      "phone",
-      "packageType",
-      "pickupAddress",
-      "dropoffAddress",
-      "deliveryDate",
-      "deliveryTime",
-      "paymentMethod",
+      "pickupName", "pickupPhone", "pickupAddress",
+      "dropoffName", "dropoffPhone", "dropoffAddress",
+      "packageType", "packageSize", "serviceType",
+      "deliveryDate", "deliveryTime", "paymentMethod"
     ];
 
     let valid = true;
-
     requiredIds.forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -240,45 +305,39 @@ document.addEventListener("DOMContentLoaded", () => {
       return el && el.value ? el.value.trim() : "";
     };
 
-    const fullName = getVal("fullName");
-
-    // customerType is optional (not in your current HTML) – default to "Personal"
-    const customerTypeEl = document.getElementById("customerType");
-    const customerType =
-      customerTypeEl && customerTypeEl.value.trim()
-        ? customerTypeEl.value.trim()
-        : "Personal";
-
-    const phone = getVal("phone");
-    const emailEl = document.getElementById("email");
-    const email = emailEl && emailEl.value ? emailEl.value.trim() : "";
-    const packageType = getVal("packageType");
+    const pickupName = getVal("pickupName");
+    const pickupPhone = getVal("pickupPhone");
     const pickupAddress = getVal("pickupAddress");
+    const dropoffName = getVal("dropoffName");
+    const dropoffPhone = getVal("dropoffPhone");
     const dropoffAddress = getVal("dropoffAddress");
+    const packageType = getVal("packageType");
+    const packageSize = getVal("packageSize");
+    const serviceType = getVal("serviceType");
     const deliveryDate = getVal("deliveryDate");
     const deliveryTime = getVal("deliveryTime");
-    const paymentMethodFront = getVal("paymentMethod");
-    const notesEl = document.getElementById("notes");
-    const notes = notesEl && notesEl.value ? notesEl.value.trim() : "";
-
-    const packageDescriptionParts = [
-      `Customer type: ${customerType}`,
-      `Package: ${packageType}`,
-      notes ? `Notes: ${notes}` : null,
-      `Requested: ${deliveryDate} ${deliveryTime}`,
-      email ? `Email: ${email}` : null,
-    ].filter(Boolean);
+    const paymentMethod = getVal("paymentMethod");
+    const email = getVal("email");
+    const notes = getVal("notes");
 
     const payload = {
-      customerName: fullName,
-      customerPhone: phone,
+      pickupContact: {
+        name: pickupName,
+        phone: pickupPhone
+      },
       pickupAddress,
+      dropoffContact: {
+        name: dropoffName,
+        phone: dropoffPhone
+      },
       dropoffAddress,
-      packageDescription: packageDescriptionParts.join(" | "),
-      deliveryFee: 0,
-      paymentMethod: mapPaymentMethod(paymentMethodFront),
-      status: "pending",
-      riderId: null,
+      packageDescription: packageType,
+      packageSize,
+      serviceType,
+      paymentMethod,
+      deliveryNotes: notes || null,
+      preferredPickupTime: deliveryDate && deliveryTime ? `${deliveryDate}T${deliveryTime}:00` : null,
+      customerEmail: email || null
     };
 
     console.log("[Fortunix Website] Sending payload:", payload);
@@ -286,16 +345,13 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML =
-          '<span class="spinner-border spinner-border-sm me-2"></span> Sending...';
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Booking...';
       }
 
       const res = await fetch(API_ENDPOINT, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
       });
 
       if (!res.ok) {
@@ -304,24 +360,27 @@ document.addEventListener("DOMContentLoaded", () => {
         throw new Error(`Server responded with ${res.status}`);
       }
 
-      // Build a message that can be used for Email + WhatsApp
+      const orderData = await res.json();
+      const trackingNumber = orderData.trackingNumber || orderData.orderNumber || "";
+      const estimatedPrice = formatCurrency(currentPriceEstimate?.totalPrice || orderData.deliveryFee || 0);
+
       const notificationText =
-        `New Fortunix booking\n\n` +
-        `Name: ${fullName}\n` +
-        `Type: ${customerType}\n` +
-        `Phone: ${phone}\n` +
-        (email ? `Email: ${email}\n` : "") +
+        `New Fortunix Booking\n\n` +
+        `Tracking: ${trackingNumber}\n` +
+        `Sender: ${pickupName} (${pickupPhone})\n` +
         `Pickup: ${pickupAddress}\n` +
-        `Drop-off: ${dropoffAddress}\n` +
-        `Package: ${packageType}\n` +
-        `Preferred: ${deliveryDate} ${deliveryTime}\n` +
-        (notes ? `Notes: ${notes}\n` : "");
+        `Recipient: ${dropoffName} (${dropoffPhone})\n` +
+        `Delivery: ${dropoffAddress}\n` +
+        `Package: ${packageType} (${packageSize})\n` +
+        `Service: ${serviceType === 'express' ? 'Express' : 'Standard'}\n` +
+        `Estimated: ${estimatedPrice}\n` +
+        `Scheduled: ${deliveryDate} ${deliveryTime}\n` +
+        (notes ? `Notes: ${notes}\n` : "") +
+        (email ? `Email: ${email}\n` : "");
 
       const encodedBody = encodeURIComponent(notificationText);
-      const mailtoLink = `mailto:${OPS_EMAIL}?subject=${encodeURIComponent(
-        "New Fortunix Booking",
-      )}&body=${encodedBody}`;
       const whatsappLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedBody}`;
+      const mailtoLink = `mailto:${OPS_EMAIL}?subject=${encodeURIComponent("New Fortunix Booking - " + trackingNumber)}&body=${encodedBody}`;
 
       setAlert(
         "success",
@@ -329,22 +388,31 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="d-flex align-items-start gap-3">
             <i class="bi bi-check-circle-fill text-success fs-3"></i>
             <div>
-              <strong class="d-block mb-2">Booking Submitted Successfully!</strong>
-              <p class="mb-3">Thank you! Your booking has been sent to Fortunix. Our operations team will contact you shortly to confirm details and pricing.</p>
+              <strong class="d-block mb-2">Booking Confirmed!</strong>
+              ${trackingNumber ? `<p class="mb-2"><strong>Tracking Number:</strong> <code class="bg-light px-2 py-1 rounded">${trackingNumber}</code></p>` : ''}
+              <p class="mb-2">Estimated Price: <strong>${estimatedPrice}</strong></p>
+              <p class="mb-3 small text-muted">Our team will contact you shortly to confirm pickup. Save your tracking number to monitor delivery status.</p>
               <div class="d-flex flex-wrap gap-2">
                 <a href="${whatsappLink}" target="_blank" class="btn btn-success btn-sm">
-                  <i class="bi bi-whatsapp"></i> Notify via WhatsApp
+                  <i class="bi bi-whatsapp"></i> Send to WhatsApp
                 </a>
                 <a href="${mailtoLink}" class="btn btn-outline-secondary btn-sm">
-                  <i class="bi bi-envelope"></i> Send Email
+                  <i class="bi bi-envelope"></i> Email Details
                 </a>
               </div>
             </div>
           </div>
-        `,
+        `
       );
 
       bookingForm.reset();
+      document.getElementById("priceEstimateSection").style.display = "none";
+      currentPriceEstimate = null;
+      
+      if (deliveryDateEl) {
+        const today = new Date().toISOString().split("T")[0];
+        deliveryDateEl.value = today;
+      }
     } catch (err) {
       console.error("Booking submission error:", err);
       setAlert(
@@ -360,7 +428,7 @@ document.addEventListener("DOMContentLoaded", () => {
               </a>
             </div>
           </div>
-        `,
+        `
       );
     } finally {
       if (submitBtn) {
@@ -371,13 +439,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Remove invalid state as user types
-  document
-    .querySelectorAll(
-      "#bookingForm input, #bookingForm textarea, #bookingForm select",
-    )
-    .forEach((el) => {
-      el.addEventListener("input", () => {
-        el.classList.remove("is-invalid");
-      });
+  document.querySelectorAll("#bookingForm input, #bookingForm textarea, #bookingForm select").forEach((el) => {
+    el.addEventListener("input", () => {
+      el.classList.remove("is-invalid");
     });
+  });
 });

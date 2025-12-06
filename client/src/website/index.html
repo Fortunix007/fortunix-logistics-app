@@ -106,6 +106,11 @@
             <li class="nav-item">
               <a class="nav-link" href="#faq">FAQ</a>
             </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/track.html" data-testid="link-track-delivery">
+                <i class="bi bi-geo-alt"></i> Track
+              </a>
+            </li>
           </ul>
           <a href="#booking" class="btn btn-accent btn-sm ms-lg-2">
             <i class="bi bi-calendar-check"></i> Book Now
@@ -656,155 +661,153 @@
                   ></div>
 
                   <form id="bookingForm" novalidate>
-                    <div class="mb-3">
-                      <label for="fullName" class="form-label">Full Name *</label>
-                      <input
-                        type="text"
-                        id="fullName"
-                        class="form-control"
-                        placeholder="Your name"
-                        required
-                      />
-                      <div class="invalid-feedback">
-                        Please enter your name.
-                      </div>
-                    </div>
-
-                    <div class="row g-3">
-                      <div class="col-md-6 mb-3">
-                        <label for="phone" class="form-label">Phone *</label>
-                        <input
-                          type="tel"
-                          id="phone"
-                          class="form-control"
-                          placeholder="0803 XXX XXXX"
-                          required
-                        />
-                        <div class="invalid-feedback">
-                          Please enter a valid phone number.
+                    <!-- PICKUP SECTION -->
+                    <div class="booking-section mb-4">
+                      <h6 class="section-title text-primary mb-3">
+                        <i class="bi bi-geo-alt"></i> Pickup Details
+                      </h6>
+                      <div class="row g-3">
+                        <div class="col-md-6">
+                          <label for="pickupName" class="form-label">Sender Name *</label>
+                          <input type="text" id="pickupName" class="form-control" placeholder="Who is sending?" required data-testid="input-pickup-name" />
+                          <div class="invalid-feedback">Please enter sender name.</div>
+                        </div>
+                        <div class="col-md-6">
+                          <label for="pickupPhone" class="form-label">Sender Phone *</label>
+                          <input type="tel" id="pickupPhone" class="form-control" placeholder="0803 XXX XXXX" required data-testid="input-pickup-phone" />
+                          <div class="invalid-feedback">Please enter sender phone.</div>
                         </div>
                       </div>
-                      <div class="col-md-6 mb-3">
-                        <label for="email" class="form-label">
-                          Email (optional)
-                        </label>
-                        <input
-                          type="email"
-                          id="email"
-                          class="form-control"
-                          placeholder="you@example.com"
-                        />
+                      <div class="mt-3">
+                        <label for="pickupAddress" class="form-label">Pickup Address *</label>
+                        <textarea id="pickupAddress" class="form-control" rows="2" placeholder="Full pickup address in Lagos" required data-testid="input-pickup-address"></textarea>
+                        <div class="invalid-feedback">Please enter the pickup address.</div>
                       </div>
                     </div>
 
-                    <div class="mb-3">
-                      <label for="packageType" class="form-label">
-                        Package Type *
-                      </label>
-                      <input
-                        type="text"
-                        id="packageType"
-                        class="form-control"
-                        placeholder="e.g. Documents, food, electronics, clothing"
-                        required
-                      />
-                      <div class="invalid-feedback">
-                        Please describe the package.
-                      </div>
-                    </div>
-
-                    <div class="mb-3">
-                      <label for="pickupAddress" class="form-label">
-                        Pickup Address *
-                      </label>
-                      <textarea
-                        id="pickupAddress"
-                        class="form-control"
-                        rows="2"
-                        placeholder="Full pickup address in Lagos"
-                        required
-                      ></textarea>
-                      <div class="invalid-feedback">
-                        Please enter the pickup address.
-                      </div>
-                    </div>
-
-                    <div class="mb-3">
-                      <label for="dropoffAddress" class="form-label">
-                        Drop-off Address *
-                      </label>
-                      <textarea
-                        id="dropoffAddress"
-                        class="form-control"
-                        rows="2"
-                        placeholder="Full drop-off address in Lagos"
-                        required
-                      ></textarea>
-                      <div class="invalid-feedback">
-                        Please enter the drop-off address.
-                      </div>
-                    </div>
-
-                    <div class="row g-3">
-                      <div class="col-md-6 mb-3">
-                        <label for="deliveryDate" class="form-label">
-                          Preferred Date *
-                        </label>
-                        <input
-                          type="date"
-                          id="deliveryDate"
-                          class="form-control"
-                          required
-                        />
-                        <div class="invalid-feedback">
-                          Please select a date.
+                    <!-- DROPOFF SECTION -->
+                    <div class="booking-section mb-4">
+                      <h6 class="section-title text-primary mb-3">
+                        <i class="bi bi-geo-alt-fill"></i> Delivery Details
+                      </h6>
+                      <div class="row g-3">
+                        <div class="col-md-6">
+                          <label for="dropoffName" class="form-label">Recipient Name *</label>
+                          <input type="text" id="dropoffName" class="form-control" placeholder="Who is receiving?" required data-testid="input-dropoff-name" />
+                          <div class="invalid-feedback">Please enter recipient name.</div>
+                        </div>
+                        <div class="col-md-6">
+                          <label for="dropoffPhone" class="form-label">Recipient Phone *</label>
+                          <input type="tel" id="dropoffPhone" class="form-control" placeholder="0803 XXX XXXX" required data-testid="input-dropoff-phone" />
+                          <div class="invalid-feedback">Please enter recipient phone.</div>
                         </div>
                       </div>
-                      <div class="col-md-6 mb-3">
-                        <label for="deliveryTime" class="form-label">
-                          Preferred Time *
-                        </label>
-                        <input
-                          type="time"
-                          id="deliveryTime"
-                          class="form-control"
-                          required
-                        />
-                        <div class="invalid-feedback">
-                          Please select a time.
+                      <div class="mt-3">
+                        <label for="dropoffAddress" class="form-label">Delivery Address *</label>
+                        <textarea id="dropoffAddress" class="form-control" rows="2" placeholder="Full delivery address in Lagos" required data-testid="input-dropoff-address"></textarea>
+                        <div class="invalid-feedback">Please enter the delivery address.</div>
+                      </div>
+                    </div>
+
+                    <!-- PACKAGE SECTION -->
+                    <div class="booking-section mb-4">
+                      <h6 class="section-title text-primary mb-3">
+                        <i class="bi bi-box-seam"></i> Package Details
+                      </h6>
+                      <div class="mb-3">
+                        <label for="packageType" class="form-label">Package Description *</label>
+                        <input type="text" id="packageType" class="form-control" placeholder="e.g. Documents, food, electronics, clothing" required data-testid="input-package-type" />
+                        <div class="invalid-feedback">Please describe the package.</div>
+                      </div>
+                      <div class="row g-3">
+                        <div class="col-md-6">
+                          <label for="packageSize" class="form-label">Package Size *</label>
+                          <select id="packageSize" class="form-select" required data-testid="select-package-size">
+                            <option value="">Select size</option>
+                            <option value="small">Small (Documents, envelopes)</option>
+                            <option value="medium">Medium (Small box, bag)</option>
+                            <option value="large">Large (Larger box, package)</option>
+                            <option value="extra_large">Extra Large (Heavy/bulky items)</option>
+                          </select>
+                          <div class="invalid-feedback">Please select package size.</div>
+                        </div>
+                        <div class="col-md-6">
+                          <label for="serviceType" class="form-label">Service Type *</label>
+                          <select id="serviceType" class="form-select" required data-testid="select-service-type">
+                            <option value="standard">Standard Delivery</option>
+                            <option value="express">Express Delivery (+50%)</option>
+                          </select>
+                          <div class="invalid-feedback">Please select service type.</div>
                         </div>
                       </div>
                     </div>
 
-                    <div class="mb-3">
-                      <label for="paymentMethod" class="form-label">
-                        Payment Method *
-                      </label>
-                      <select id="paymentMethod" class="form-select" required>
-                        <option value="">Select payment method</option>
-                        <option>Cash on Delivery</option>
-                        <option>Bank Transfer</option>
-                        <option>POS</option>
-                      </select>
-                      <div class="invalid-feedback">
-                        Please choose a payment method.
+                    <!-- PRICE ESTIMATE -->
+                    <div id="priceEstimateSection" class="mb-4 p-3 bg-light rounded-3 border" style="display: none;">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                          <h6 class="mb-1"><i class="bi bi-calculator"></i> Estimated Price</h6>
+                          <small class="text-muted">Based on distance and service</small>
+                        </div>
+                        <div class="text-end">
+                          <div id="priceEstimateValue" class="h4 text-primary mb-0">₦0</div>
+                          <small id="priceEstimateDistance" class="text-muted">~0 km</small>
+                        </div>
+                      </div>
+                      <div id="priceBreakdown" class="mt-2 pt-2 border-top small text-muted" style="display: none;">
+                        <div class="d-flex justify-content-between"><span>Base fare:</span><span id="breakdownBase">₦0</span></div>
+                        <div class="d-flex justify-content-between"><span>Distance:</span><span id="breakdownDistance">₦0</span></div>
+                        <div class="d-flex justify-content-between"><span>Package size:</span><span id="breakdownPackage">₦0</span></div>
+                        <div class="d-flex justify-content-between"><span>Service multiplier:</span><span id="breakdownService">1x</span></div>
+                      </div>
+                      <button type="button" class="btn btn-link btn-sm p-0 mt-1" onclick="document.getElementById('priceBreakdown').style.display = document.getElementById('priceBreakdown').style.display === 'none' ? 'block' : 'none'">
+                        Show/Hide breakdown
+                      </button>
+                    </div>
+
+                    <!-- SCHEDULE & PAYMENT -->
+                    <div class="booking-section mb-4">
+                      <h6 class="section-title text-primary mb-3">
+                        <i class="bi bi-clock"></i> Schedule & Payment
+                      </h6>
+                      <div class="row g-3">
+                        <div class="col-md-6">
+                          <label for="deliveryDate" class="form-label">Preferred Date *</label>
+                          <input type="date" id="deliveryDate" class="form-control" required data-testid="input-date" />
+                          <div class="invalid-feedback">Please select a date.</div>
+                        </div>
+                        <div class="col-md-6">
+                          <label for="deliveryTime" class="form-label">Preferred Time *</label>
+                          <input type="time" id="deliveryTime" class="form-control" required data-testid="input-time" />
+                          <div class="invalid-feedback">Please select a time.</div>
+                        </div>
+                      </div>
+                      <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                          <label for="paymentMethod" class="form-label">Payment Method *</label>
+                          <select id="paymentMethod" class="form-select" required data-testid="select-payment">
+                            <option value="">Select payment method</option>
+                            <option value="cash">Cash on Delivery</option>
+                            <option value="transfer">Bank Transfer</option>
+                            <option value="pos">POS</option>
+                          </select>
+                          <div class="invalid-feedback">Please choose a payment method.</div>
+                        </div>
+                        <div class="col-md-6">
+                          <label for="email" class="form-label">Email (optional)</label>
+                          <input type="email" id="email" class="form-control" placeholder="For tracking updates" data-testid="input-email" />
+                        </div>
                       </div>
                     </div>
 
+                    <!-- NOTES -->
                     <div class="mb-4">
-                      <label for="notes" class="form-label">
-                        Notes for rider (optional)
-                      </label>
-                      <textarea
-                        id="notes"
-                        class="form-control"
-                        rows="2"
-                        placeholder="e.g. Call on arrival, package is fragile, gate code is 1234, etc."
-                      ></textarea>
+                      <label for="notes" class="form-label">Notes for rider (optional)</label>
+                      <textarea id="notes" class="form-control" rows="2" placeholder="e.g. Call on arrival, package is fragile, gate code is 1234, etc." data-testid="input-notes"></textarea>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">
-                      <i class="bi bi-send"></i> Submit Booking
+                    <button type="submit" class="btn btn-primary w-100 py-3" data-testid="button-submit-booking">
+                      <i class="bi bi-send"></i> Book Delivery
                     </button>
 
                     <p class="text-muted small mt-3 mb-0 text-center">
@@ -910,6 +913,7 @@
               <li class="mb-2"><a href="#who-we-serve">Who We Serve</a></li>
               <li class="mb-2"><a href="#faq">FAQ</a></li>
               <li class="mb-2"><a href="#booking">Book Delivery</a></li>
+              <li class="mb-2"><a href="/track.html"><i class="bi bi-geo-alt"></i> Track Your Delivery</a></li>
             </ul>
           </div>
 

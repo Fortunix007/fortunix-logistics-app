@@ -1,6 +1,7 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { notificationService } from "./notifications";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import {
@@ -9,24 +10,29 @@ import {
   publicBookingSchema,
   updateOrderSchema,
   updateSettingsSchema,
+  priceEstimateRequestSchema,
+  deliveryProofSubmitSchema,
+  riderLocationUpdateSchema,
   type User,
   type UserPublic,
   type InsertOrder,
-  type Order,
+  type DeliveryStatus,
+  VALID_STATUS_TRANSITIONS,
+  STATUS_DISPLAY_NAMES,
 } from "@shared/schema";
 
 const JWT_SECRET =
   process.env.SESSION_SECRET || "fortunix-logistics-secret-key-2024";
 
 // JWT Middleware
-interface AuthRequest extends Express.Request {
+interface AuthRequest extends Request {
   user?: User;
 }
 
 async function authenticateToken(
   req: AuthRequest,
-  res: Express.Response,
-  next: Express.NextFunction,
+  res: Response,
+  next: NextFunction,
 ) {
   const authHeader = req.headers["authorization"];
   const token = authHeader && authHeader.split(" ")[1];
@@ -54,52 +60,14 @@ async function authenticateToken(
 function requireRole(...roles: string[]) {
   return (
     req: AuthRequest,
-    res: Express.Response,
-    next: Express.NextFunction,
+    res: Response,
+    next: NextFunction,
   ) => {
     if (!req.user || !roles.includes(req.user.role)) {
       return res.status(403).json({ message: "Access denied" });
     }
     next();
   };
-}
-
-// Customer notification helper
-async function notifyCustomerStatusChange(
-  previousOrder: Order,
-  updatedOrder: Order,
-): Promise<void> {
-  // Only notify if status actually changed
-  if (previousOrder.status === updatedOrder.status) {
-    return;
-  }
-
-  // Define notification messages for each status
-  const statusMessages: Record<string, string> = {
-    assigned: `Good news! Your package (Order #${updatedOrder.orderNumber}) has been COLLECTED by our rider and is being prepared for delivery. We'll notify you when it's on the way.`,
-    in_transit: `Your package (Order #${updatedOrder.orderNumber}) is now IN TRANSIT! Our rider is on the way to deliver it to ${updatedOrder.dropoffAddress.split(",")[0]}.`,
-    delivered: `Success! Your package (Order #${updatedOrder.orderNumber}) has been DELIVERED. Thank you for choosing Fortunix Logistics. We Ride With Pride!`,
-  };
-
-  // Check if we should send a notification for this status
-  const message = statusMessages[updatedOrder.status];
-  if (!message) {
-    return; // No notification needed for "pending" or "cancelled"
-  }
-
-  // Log the notification (in production, this would call SMS/WhatsApp API)
-  console.log("📲 CUSTOMER NOTIFICATION:");
-  console.log(`   To: ${updatedOrder.customerPhone}`);
-  console.log(`   Customer: ${updatedOrder.customerName}`);
-  console.log(`   Status: ${updatedOrder.status.toUpperCase()}`);
-  console.log(`   Message: ${message}`);
-  console.log("---");
-
-  // TODO: In production, integrate with SMS/WhatsApp API here
-  // Example:
-  // await sendSMS(updatedOrder.customerPhone, message);
-  // or
-  // await sendWhatsAppMessage(updatedOrder.customerPhone, message);
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -140,24 +108,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // ---------------------------------------------------------------------------
-  // PUBLIC BOOKING ROUTE (WEBSITE FORM)
+  // PUBLIC ROUTES (NO AUTH REQUIRED)
   // ---------------------------------------------------------------------------
+  
+  // Price estimation endpoint
+  app.post("/api/public/estimates", async (req, res) => {
+    try {
+      const request = priceEstimateRequestSchema.parse(req.body);
+      const priceBreakdown = await storage.calculatePrice(request);
+      
+      res.json({
+        success: true,
+        priceBreakdown,
+        currency: "₦",
+        formattedTotal: `₦${priceBreakdown.total.toLocaleString()}`,
+      });
+    } catch (error: any) {
+      console.error("Price estimate error:", error);
+      res.status(400).json({
+        success: false,
+        message: "Failed to calculate price",
+        details: error?.message ?? "Validation failed",
+      });
+    }
+  });
+
+  // Public booking endpoint (website form)
   app.post("/api/public/bookings", async (req, res) => {
     try {
-      // Parse public booking data (no deliveryFee or riderId required)
       const bookingData = publicBookingSchema.parse(req.body);
 
-      // Add backend-controlled fields
-      const cleanOrderData: InsertOrder = {
-        ...bookingData,
-        deliveryFee: 0, // You can update this later from dashboard
-        status: "pending" as const,
+      // Calculate price for the booking
+      const priceBreakdown = await storage.calculatePrice({
+        pickupAddress: bookingData.pickupAddress,
+        dropoffAddress: bookingData.dropoffAddress,
+        packageSize: bookingData.packageSize,
+        serviceType: bookingData.serviceType,
+      });
+
+      // Create full order data
+      const orderData: InsertOrder = {
+        pickupContact: bookingData.pickupContact,
+        pickupAddress: bookingData.pickupAddress,
+        dropoffContact: bookingData.dropoffContact,
+        dropoffAddress: bookingData.dropoffAddress,
+        packageDescription: bookingData.packageDescription,
+        packageSize: bookingData.packageSize,
+        packageWeightKg: bookingData.packageWeightKg ?? null,
+        serviceType: bookingData.serviceType,
+        preferredPickupTime: bookingData.preferredPickupTime ?? null,
+        deliveryNotes: bookingData.deliveryNotes ?? null,
+        priceBreakdown,
+        deliveryFee: priceBreakdown.total,
+        paymentMethod: bookingData.paymentMethod,
+        status: "pending_assignment",
         riderId: null,
+        customerEmail: bookingData.customerEmail ?? null,
       };
 
-      const order = await storage.createOrder(cleanOrderData);
+      const order = await storage.createOrder(orderData);
 
-      // Attach booking to your Ops Manager in activity log (if exists)
+      // Try auto-assignment
+      const assignedOrder = await storage.autoAssignOrder(order.id);
+
+      // Send booking confirmation notification
+      await notificationService.notifyBookingConfirmed(assignedOrder || order);
+
+      // Log activity
       const opsUser = await storage.getUserByEmail("ops@fortunix.com");
       if (opsUser) {
         await storage.createActivityLog({
@@ -166,7 +183,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           action: "New booking from website",
           orderId: order.id,
           orderNumber: order.orderNumber,
-          details: `Website booking from ${order.customerName}`,
+          details: `Website booking from ${order.pickupContact.name}`,
         });
       }
 
@@ -174,7 +191,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         success: true,
         orderId: order.id,
         orderNumber: order.orderNumber,
-        message: "Booking received and logged in Fortunix dashboard.",
+        trackingCode: order.trackingCode,
+        trackingUrl: `/track/${order.trackingCode}`,
+        status: assignedOrder?.status || order.status,
+        priceBreakdown,
+        message: assignedOrder?.status === "driver_assigned" 
+          ? "Booking confirmed! A driver has been assigned."
+          : "Booking received! We're finding you a driver.",
       });
     } catch (error: any) {
       console.error("Public booking error:", error);
@@ -182,6 +205,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         success: false,
         message: "Invalid booking data",
         details: error?.message ?? "Validation failed",
+      });
+    }
+  });
+
+  // Public tracking endpoint
+  app.get("/api/public/track/:trackingCode", async (req, res) => {
+    try {
+      const { trackingCode } = req.params;
+      const trackingInfo = await storage.getTrackingInfo(trackingCode);
+
+      if (!trackingInfo) {
+        return res.status(404).json({
+          success: false,
+          message: "Tracking code not found",
+        });
+      }
+
+      res.json({
+        success: true,
+        tracking: trackingInfo,
+      });
+    } catch (error) {
+      console.error("Tracking error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to fetch tracking info",
       });
     }
   });
@@ -246,6 +295,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   );
 
+  // Get orders by status (for assignment queue)
+  app.get(
+    "/api/orders/pending",
+    authenticateToken,
+    requireRole("admin", "ops_manager"),
+    async (_req: AuthRequest, res) => {
+      try {
+        const pendingOrders = await storage.getOrdersByStatus("pending_assignment");
+        const onHoldOrders = await storage.getOrdersByStatus("on_hold");
+        res.json([...pendingOrders, ...onHoldOrders]);
+      } catch (error) {
+        console.error("Get pending orders error:", error);
+        res.status(500).json({ message: "Failed to fetch pending orders" });
+      }
+    },
+  );
+
   app.post(
     "/api/orders",
     authenticateToken,
@@ -272,6 +338,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } catch (error) {
         console.error("Create order error:", error);
         res.status(400).json({ message: "Invalid order data" });
+      }
+    },
+  );
+
+  // Auto-assign order endpoint
+  app.post(
+    "/api/orders/:id/auto-assign",
+    authenticateToken,
+    requireRole("admin", "ops_manager"),
+    async (req: AuthRequest, res) => {
+      try {
+        const { id } = req.params;
+        const existingOrder = await storage.getOrder(id);
+        
+        if (!existingOrder) {
+          return res.status(404).json({ message: "Order not found" });
+        }
+
+        const order = await storage.autoAssignOrder(id);
+        
+        if (!order) {
+          return res.status(404).json({ message: "Order not found" });
+        }
+
+        if (order.status === "driver_assigned" && order.riderId) {
+          // Notify about driver assignment
+          await notificationService.notifyStatusChange(order, existingOrder.status);
+          
+          if (req.user) {
+            const rider = await storage.getRider(order.riderId);
+            const riderUser = rider ? await storage.getUser(rider.userId) : null;
+            
+            await storage.createActivityLog({
+              userId: req.user.id,
+              userName: req.user.name,
+              action: "Auto-assigned rider",
+              orderId: order.id,
+              orderNumber: order.orderNumber,
+              details: `Assigned to ${riderUser?.name || "rider"}`,
+            });
+          }
+        }
+
+        res.json(order);
+      } catch (error) {
+        console.error("Auto-assign error:", error);
+        res.status(500).json({ message: "Failed to auto-assign order" });
       }
     },
   );
@@ -323,6 +436,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
             });
           }
 
+          // Validate status transition
+          const newStatus = req.body.status as DeliveryStatus;
+          const validTransitions = VALID_STATUS_TRANSITIONS[existingOrder.status];
+          if (!validTransitions.includes(newStatus)) {
+            return res.status(400).json({
+              message: `Invalid status transition from ${existingOrder.status} to ${newStatus}`,
+              validTransitions,
+            });
+          }
+
           const riderUpdateSchema = updateOrderSchema.pick({ status: true });
           updates = riderUpdateSchema.parse(req.body);
         } else {
@@ -335,19 +458,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         // Notify customer if status changed
-        await notifyCustomerStatusChange(existingOrder, order);
+        if (updates.status) {
+          await notificationService.notifyStatusChange(order, existingOrder.status);
+        }
 
         if (req.user) {
           let action = "";
           let details = "";
 
-          if (updates.status) {
-            action = `Updated status to ${updates.status.replace("_", " ")}`;
-            details = `Changed from ${existingOrder.status} to ${updates.status}`;
-          } else if (updates.riderId !== undefined) {
+          const fullUpdates = updates as { status?: DeliveryStatus; riderId?: string | null };
+
+          if (fullUpdates.status) {
+            action = `Updated status to ${STATUS_DISPLAY_NAMES[fullUpdates.status] || fullUpdates.status}`;
+            details = `Changed from ${existingOrder.status} to ${fullUpdates.status}`;
+          } else if (fullUpdates.riderId !== undefined) {
             action = "Reassigned rider";
             const riders = await storage.getAllRiders();
-            const newRider = riders.find((r) => r.id === updates.riderId);
+            const newRider = riders.find((r) => r.id === fullUpdates.riderId);
             const oldRider = riders.find((r) => r.id === existingOrder.riderId);
             const newRiderUser = newRider
               ? await storage.getUser(newRider.userId)
@@ -381,7 +508,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   );
 
-  // NEW: DELETE ORDER ROUTE
+  // Delivery proof submission
+  app.post(
+    "/api/orders/:id/proof",
+    authenticateToken,
+    requireRole("rider"),
+    async (req: AuthRequest, res) => {
+      try {
+        const { id } = req.params;
+
+        const order = await storage.getOrder(id);
+        if (!order) {
+          return res.status(404).json({ message: "Order not found" });
+        }
+
+        if (req.user?.role === "rider") {
+          const rider = await storage.getRiderByUserId(req.user.id);
+          if (!rider || order.riderId !== rider.id) {
+            return res.status(403).json({
+              message: "You can only submit proof for orders assigned to you",
+            });
+          }
+        }
+
+        const proofData = deliveryProofSubmitSchema.parse(req.body);
+
+        const proof = {
+          recipientName: proofData.recipientName,
+          photoUrl: proofData.photoUrl ?? null,
+          signatureData: proofData.signatureData ?? null,
+          capturedAt: new Date().toISOString(),
+          notes: proofData.notes ?? null,
+        };
+
+        const updatedOrder = await storage.submitDeliveryProof(id, proof);
+
+        if (updatedOrder && req.user) {
+          await storage.createActivityLog({
+            userId: req.user.id,
+            userName: req.user.name,
+            action: "Submitted delivery proof",
+            orderId: updatedOrder.id,
+            orderNumber: updatedOrder.orderNumber,
+            details: `Delivered to ${proof.recipientName}`,
+          });
+        }
+
+        res.json(updatedOrder);
+      } catch (error) {
+        console.error("Delivery proof error:", error);
+        res.status(400).json({ message: "Invalid proof data" });
+      }
+    },
+  );
+
+  // DELETE ORDER ROUTE
   app.delete(
     "/api/orders/:id",
     authenticateToken,
@@ -452,6 +633,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   );
 
+  // Get available riders
+  app.get(
+    "/api/riders/available",
+    authenticateToken,
+    requireRole("admin", "ops_manager"),
+    async (_req: AuthRequest, res) => {
+      try {
+        const riders = await storage.getAvailableRiders();
+
+        const ridersWithUsers = await Promise.all(
+          riders.map(async (rider) => {
+            const user = await storage.getUser(rider.userId);
+            return {
+              ...rider,
+              user: user
+                ? {
+                    id: user.id,
+                    name: user.name,
+                    email: user.email,
+                    role: user.role,
+                  }
+                : null,
+            };
+          }),
+        );
+
+        res.json(ridersWithUsers);
+      } catch (error) {
+        console.error("Get available riders error:", error);
+        res.status(500).json({ message: "Failed to fetch available riders" });
+      }
+    },
+  );
+
   app.patch(
     "/api/riders/:id",
     authenticateToken,
@@ -470,6 +685,105 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } catch (error) {
         console.error("Update rider error:", error);
         res.status(400).json({ message: "Invalid update data" });
+      }
+    },
+  );
+
+  // Rider location update
+  app.post(
+    "/api/riders/me/location",
+    authenticateToken,
+    requireRole("rider"),
+    async (req: AuthRequest, res) => {
+      try {
+        if (!req.user) {
+          return res.status(401).json({ message: "Unauthorized" });
+        }
+
+        const rider = await storage.getRiderByUserId(req.user.id);
+        if (!rider) {
+          return res.status(404).json({ message: "Rider profile not found" });
+        }
+
+        const locationData = riderLocationUpdateSchema.parse(req.body);
+
+        const location = {
+          lat: locationData.lat,
+          lng: locationData.lng,
+          recordedAt: new Date().toISOString(),
+        };
+
+        const updatedRider = await storage.updateRiderLocation(rider.id, location);
+
+        res.json({
+          success: true,
+          location: updatedRider?.lastLocation,
+        });
+      } catch (error) {
+        console.error("Location update error:", error);
+        res.status(400).json({ message: "Invalid location data" });
+      }
+    },
+  );
+
+  // Rider status update
+  app.post(
+    "/api/riders/me/status",
+    authenticateToken,
+    requireRole("rider"),
+    async (req: AuthRequest, res) => {
+      try {
+        if (!req.user) {
+          return res.status(401).json({ message: "Unauthorized" });
+        }
+
+        const rider = await storage.getRiderByUserId(req.user.id);
+        if (!rider) {
+          return res.status(404).json({ message: "Rider profile not found" });
+        }
+
+        const { status } = req.body;
+        if (!["online", "offline", "on_delivery"].includes(status)) {
+          return res.status(400).json({ message: "Invalid status" });
+        }
+
+        const updatedRider = await storage.updateRider(rider.id, { status });
+
+        res.json({
+          success: true,
+          status: updatedRider?.status,
+        });
+      } catch (error) {
+        console.error("Status update error:", error);
+        res.status(400).json({ message: "Invalid status data" });
+      }
+    },
+  );
+
+  // Rider delivery history
+  app.get(
+    "/api/riders/me/history",
+    authenticateToken,
+    requireRole("rider"),
+    async (req: AuthRequest, res) => {
+      try {
+        if (!req.user) {
+          return res.status(401).json({ message: "Unauthorized" });
+        }
+
+        const rider = await storage.getRiderByUserId(req.user.id);
+        if (!rider) {
+          return res.status(404).json({ message: "Rider profile not found" });
+        }
+
+        // Get all orders for this rider (not just today)
+        const allOrders = await storage.getAllOrders();
+        const riderOrders = allOrders.filter(order => order.riderId === rider.id);
+
+        res.json(riderOrders);
+      } catch (error) {
+        console.error("Rider history error:", error);
+        res.status(500).json({ message: "Failed to fetch delivery history" });
       }
     },
   );
@@ -498,15 +812,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
             (o) => o.status === "cancelled",
           ).length;
           const inTransit = riderOrders.filter(
-            (o) => o.status === "in_transit",
+            (o) => o.status === "in_transit" || o.status === "near_destination",
           ).length;
           const assigned = riderOrders.filter(
-            (o) => o.status === "assigned",
+            (o) => o.status === "driver_assigned" || o.status === "en_route_pickup" || o.status === "collected",
           ).length;
 
           const totalOrders = riderOrders.length;
 
-          // Option 3 scoring: Delivered*3 + In Transit*1 - Cancelled*2
+          // Scoring: Delivered*3 + In Transit*1 - Cancelled*2
           const score = delivered * 3 + inTransit * 1 - cancelled * 2;
 
           return {

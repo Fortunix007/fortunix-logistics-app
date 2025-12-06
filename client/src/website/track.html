@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Track Your Delivery | Fortunix Logistics</title>
+    <meta name="description" content="Track your delivery in real-time with Fortunix Logistics. Enter your tracking number to see the current status of your package." />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    
+    <meta property="og:title" content="Track Your Delivery | Fortunix Logistics" />
+    <meta property="og:description" content="Real-time delivery tracking for your packages across Lagos" />
+    <meta property="og:type" content="website" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="styles.css" />
+    
+    <style>
+      .tracking-hero {
+        background: var(--gradient-hero);
+        padding: 4rem 0;
+        color: white;
+      }
+      .tracking-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-xl);
+        margin-top: -3rem;
+        position: relative;
+        z-index: 10;
+      }
+      .tracking-input-group {
+        max-width: 500px;
+        margin: 0 auto;
+      }
+      .tracking-input {
+        font-size: 1.1rem;
+        padding: 1rem 1.25rem;
+        border-radius: var(--radius-full) 0 0 var(--radius-full) !important;
+        border: 2px solid #E2E8F0;
+        border-right: none;
+      }
+      .tracking-input:focus {
+        border-color: var(--color-primary);
+        box-shadow: none;
+      }
+      .tracking-btn {
+        border-radius: 0 var(--radius-full) var(--radius-full) 0 !important;
+        padding: 0.75rem 2rem;
+        font-weight: 700;
+      }
+      .status-timeline {
+        position: relative;
+        padding-left: 2rem;
+      }
+      .status-timeline::before {
+        content: '';
+        position: absolute;
+        left: 0.75rem;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #E2E8F0;
+      }
+      .timeline-item {
+        position: relative;
+        padding-bottom: 1.5rem;
+      }
+      .timeline-item:last-child {
+        padding-bottom: 0;
+      }
+      .timeline-dot {
+        position: absolute;
+        left: -1.5rem;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background: #E2E8F0;
+        border: 2px solid white;
+      }
+      .timeline-item.active .timeline-dot {
+        background: var(--color-primary);
+        box-shadow: 0 0 0 4px rgba(0, 82, 204, 0.2);
+      }
+      .timeline-item.completed .timeline-dot {
+        background: var(--color-success);
+      }
+      .result-section {
+        display: none;
+      }
+      .result-section.show {
+        display: block;
+      }
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: var(--radius-full);
+        font-weight: 700;
+        font-size: 0.9rem;
+      }
+      .status-pending { background: #FFF3E0; color: #E65100; }
+      .status-assigned { background: #E3F2FD; color: #1565C0; }
+      .status-transit { background: #E8F5E9; color: #2E7D32; }
+      .status-delivered { background: #C8E6C9; color: #1B5E20; }
+      .status-cancelled { background: #FFEBEE; color: #C62828; }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-light bg-white border-bottom">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="/">
+          <svg width="140" height="35" viewBox="0 0 240 60" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="trackGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#0052CC;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#4C9AFF;stop-opacity:1" />
+              </linearGradient>
+            </defs>
+            <g transform="translate(0, 10)">
+              <rect x="0" y="0" width="50" height="8" rx="4" fill="url(#trackGradient)"/>
+              <rect x="0" y="16" width="38" height="8" rx="4" fill="#FF8B00"/>
+              <rect x="0" y="32" width="26" height="8" rx="4" fill="url(#trackGradient)"/>
+            </g>
+            <text x="60" y="28" font-family="system-ui, sans-serif" font-size="22" font-weight="800" fill="currentColor" letter-spacing="-0.5">FORTUNIX</text>
+            <text x="60" y="46" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="currentColor" letter-spacing="2" opacity="0.7">LOGISTICS</text>
+          </svg>
+        </a>
+        <a href="/#booking" class="btn btn-accent btn-sm">
+          <i class="bi bi-plus-circle"></i> New Booking
+        </a>
+      </div>
+    </nav>
+
+    <section class="tracking-hero text-center">
+      <div class="container">
+        <h1 class="fw-bold mb-3">Track Your Delivery</h1>
+        <p class="lead opacity-90 mb-0">Enter your tracking number to see real-time updates</p>
+      </div>
+    </section>
+
+    <main class="container pb-5">
+      <div class="tracking-card p-4 p-md-5">
+        <div class="tracking-input-group">
+          <form id="trackingForm" class="input-group">
+            <input 
+              type="text" 
+              id="trackingNumber" 
+              class="form-control tracking-input" 
+              placeholder="Enter tracking number (e.g., FLX-AB12CD34)"
+              pattern="[A-Za-z0-9-]+"
+              required
+              data-testid="input-tracking-number"
+            />
+            <button type="submit" class="btn btn-primary tracking-btn" data-testid="button-track">
+              <i class="bi bi-search me-1"></i> Track
+            </button>
+          </form>
+        </div>
+
+        <div id="loadingSection" class="text-center py-5" style="display: none;">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="mt-3 text-muted">Looking up your delivery...</p>
+        </div>
+
+        <div id="errorSection" class="result-section">
+          <div class="alert alert-danger mt-4">
+            <div class="d-flex align-items-start gap-3">
+              <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+              <div>
+                <strong>Delivery Not Found</strong>
+                <p class="mb-0 mt-1" id="errorMessage">We couldn't find a delivery with that tracking number. Please check and try again.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="resultSection" class="result-section">
+          <hr class="my-4">
+          
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="mb-4">
+                <span id="statusBadge" class="status-badge status-transit">
+                  <i class="bi bi-truck"></i>
+                  <span id="statusText">In Transit</span>
+                </span>
+              </div>
+              
+              <h5 class="fw-bold mb-3">Delivery Details</h5>
+              <table class="table table-borderless">
+                <tbody>
+                  <tr>
+                    <td class="text-muted" style="width: 120px;">Tracking #</td>
+                    <td class="fw-semibold" id="resultTracking">-</td>
+                  </tr>
+                  <tr>
+                    <td class="text-muted">Package</td>
+                    <td id="resultPackage">-</td>
+                  </tr>
+                  <tr>
+                    <td class="text-muted">Service</td>
+                    <td id="resultService">-</td>
+                  </tr>
+                  <tr>
+                    <td class="text-muted">From</td>
+                    <td id="resultFrom">-</td>
+                  </tr>
+                  <tr>
+                    <td class="text-muted">To</td>
+                    <td id="resultTo">-</td>
+                  </tr>
+                  <tr>
+                    <td class="text-muted">Recipient</td>
+                    <td id="resultRecipient">-</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            
+            <div class="col-lg-6">
+              <h5 class="fw-bold mb-3">Delivery Progress</h5>
+              <div id="statusTimeline" class="status-timeline">
+              </div>
+            </div>
+          </div>
+          
+          <div id="riderSection" class="mt-4 p-3 bg-light rounded-3" style="display: none;">
+            <div class="d-flex align-items-center gap-3">
+              <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                <i class="bi bi-person-circle fs-4"></i>
+              </div>
+              <div>
+                <small class="text-muted">Your Rider</small>
+                <div class="fw-bold" id="riderName">-</div>
+                <a href="#" id="riderPhone" class="text-decoration-none small">
+                  <i class="bi bi-telephone"></i> <span id="riderPhoneText">-</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="text-center mt-5">
+        <h5 class="fw-bold mb-3">Need Help?</h5>
+        <p class="text-muted mb-3">Our support team is ready to assist you</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <a href="https://wa.me/2348145834720" target="_blank" class="btn btn-success">
+            <i class="bi bi-whatsapp"></i> WhatsApp Support
+          </a>
+          <a href="mailto:support@fortunixlogistics.com" class="btn btn-outline-primary">
+            <i class="bi bi-envelope"></i> Email Us
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <footer class="py-4 bg-dark text-white text-center">
+      <div class="container">
+        <p class="mb-0 small opacity-75">&copy; <span id="year">2025</span> Fortunix Logistics. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script>
+      document.getElementById('year').textContent = new Date().getFullYear();
+      
+      const STATUS_CONFIG = {
+        'pending_assignment': { label: 'Pending Assignment', icon: 'bi-clock', class: 'status-pending', order: 1 },
+        'on_hold': { label: 'On Hold', icon: 'bi-pause-circle', class: 'status-pending', order: 1 },
+        'driver_assigned': { label: 'Driver Assigned', icon: 'bi-person-check', class: 'status-assigned', order: 2 },
+        'en_route_pickup': { label: 'Rider En Route to Pickup', icon: 'bi-geo', class: 'status-transit', order: 3 },
+        'collected': { label: 'Package Collected', icon: 'bi-box-seam', class: 'status-transit', order: 4 },
+        'in_transit': { label: 'In Transit', icon: 'bi-truck', class: 'status-transit', order: 5 },
+        'near_destination': { label: 'Near Destination', icon: 'bi-geo-alt', class: 'status-transit', order: 6 },
+        'delivered': { label: 'Delivered', icon: 'bi-check-circle-fill', class: 'status-delivered', order: 7 },
+        'cancelled': { label: 'Cancelled', icon: 'bi-x-circle', class: 'status-cancelled', order: 0 }
+      };
+
+      const TIMELINE_STEPS = [
+        { status: 'pending_assignment', label: 'Order Placed', icon: 'bi-cart-check' },
+        { status: 'driver_assigned', label: 'Driver Assigned', icon: 'bi-person-check' },
+        { status: 'en_route_pickup', label: 'Pickup Started', icon: 'bi-geo' },
+        { status: 'collected', label: 'Package Collected', icon: 'bi-box-seam' },
+        { status: 'in_transit', label: 'In Transit', icon: 'bi-truck' },
+        { status: 'delivered', label: 'Delivered', icon: 'bi-check-circle-fill' }
+      ];
+
+      function getStatusOrder(status) {
+        return STATUS_CONFIG[status]?.order || 0;
+      }
+
+      function renderTimeline(currentStatus) {
+        const timeline = document.getElementById('statusTimeline');
+        const currentOrder = getStatusOrder(currentStatus);
+        
+        if (currentStatus === 'cancelled') {
+          timeline.innerHTML = `
+            <div class="timeline-item active">
+              <div class="timeline-dot bg-danger"></div>
+              <div class="ps-2">
+                <strong class="text-danger"><i class="bi bi-x-circle"></i> Cancelled</strong>
+                <div class="small text-muted">This delivery has been cancelled</div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+        
+        timeline.innerHTML = TIMELINE_STEPS.map((step, index) => {
+          const stepOrder = getStatusOrder(step.status);
+          const isCompleted = stepOrder < currentOrder;
+          const isActive = step.status === currentStatus || 
+            (currentStatus === 'near_destination' && step.status === 'in_transit');
+          
+          let itemClass = '';
+          if (isCompleted) itemClass = 'completed';
+          else if (isActive) itemClass = 'active';
+          
+          return `
+            <div class="timeline-item ${itemClass}">
+              <div class="timeline-dot"></div>
+              <div class="ps-2">
+                <strong><i class="bi ${step.icon}"></i> ${step.label}</strong>
+                ${isActive ? '<div class="small text-primary">Current status</div>' : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function showResult(data) {
+        document.getElementById('errorSection').classList.remove('show');
+        document.getElementById('resultSection').classList.add('show');
+        
+        const status = data.status || 'pending_assignment';
+        const config = STATUS_CONFIG[status] || STATUS_CONFIG['pending_assignment'];
+        
+        const badge = document.getElementById('statusBadge');
+        badge.className = `status-badge ${config.class}`;
+        badge.innerHTML = `<i class="bi ${config.icon}"></i> <span>${config.label}</span>`;
+        
+        document.getElementById('resultTracking').textContent = data.trackingNumber || data.orderNumber || '-';
+        document.getElementById('resultPackage').textContent = data.packageDescription || '-';
+        document.getElementById('resultService').textContent = 
+          data.serviceType === 'express' ? 'Express Delivery' : 'Standard Delivery';
+        document.getElementById('resultFrom').textContent = data.pickupAddress || '-';
+        document.getElementById('resultTo').textContent = data.dropoffAddress || '-';
+        document.getElementById('resultRecipient').textContent = 
+          data.dropoffContactName ? `${data.dropoffContactName}` : (data.customerName || '-');
+        
+        renderTimeline(status);
+        
+        if (data.riderName) {
+          document.getElementById('riderSection').style.display = 'block';
+          document.getElementById('riderName').textContent = data.riderName;
+          if (data.riderPhone) {
+            document.getElementById('riderPhone').href = `tel:${data.riderPhone}`;
+            document.getElementById('riderPhoneText').textContent = data.riderPhone;
+          }
+        } else {
+          document.getElementById('riderSection').style.display = 'none';
+        }
+      }
+
+      function showError(message) {
+        document.getElementById('resultSection').classList.remove('show');
+        document.getElementById('errorSection').classList.add('show');
+        document.getElementById('errorMessage').textContent = message || 
+          "We couldn't find a delivery with that tracking number. Please check and try again.";
+      }
+
+      async function trackDelivery(trackingNumber) {
+        const loadingSection = document.getElementById('loadingSection');
+        const resultSection = document.getElementById('resultSection');
+        const errorSection = document.getElementById('errorSection');
+        
+        resultSection.classList.remove('show');
+        errorSection.classList.remove('show');
+        loadingSection.style.display = 'block';
+        
+        try {
+          const res = await fetch(`/api/public/track/${encodeURIComponent(trackingNumber)}`);
+          
+          if (!res.ok) {
+            if (res.status === 404) {
+              throw new Error('Delivery not found');
+            }
+            throw new Error('Failed to fetch tracking information');
+          }
+          
+          const data = await res.json();
+          showResult(data);
+        } catch (err) {
+          console.error('Tracking error:', err);
+          showError(err.message);
+        } finally {
+          loadingSection.style.display = 'none';
+        }
+      }
+
+      document.getElementById('trackingForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('trackingNumber');
+        const trackingNumber = input.value.trim();
+        
+        if (!trackingNumber) {
+          input.classList.add('is-invalid');
+          return;
+        }
+        
+        input.classList.remove('is-invalid');
+        await trackDelivery(trackingNumber);
+      });
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const prefilledTracking = urlParams.get('t') || urlParams.get('tracking');
+      if (prefilledTracking) {
+        document.getElementById('trackingNumber').value = prefilledTracking;
+        trackDelivery(prefilledTracking);
+      }
+    </script>
+  </body>
+</html>

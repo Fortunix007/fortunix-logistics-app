@@ -863,6 +863,37 @@ h3 {
   transform: none;
 }
 
+/* Booking Form Section Headers */
+.booking-section {
+  padding: var(--space-md);
+  background: var(--color-bg-light);
+  border-radius: var(--radius-md);
+  border: 1px solid #E2E8F0;
+}
+
+.booking-section .section-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0;
+}
+
+.booking-section .section-title i {
+  margin-right: 0.5rem;
+}
+
+/* Price Estimate Card */
+#priceEstimateSection {
+  background: linear-gradient(135deg, var(--color-bg-blue) 0%, #fff 100%) !important;
+  border-color: var(--color-primary-light) !important;
+}
+
+#priceEstimateValue {
+  color: var(--color-primary);
+  font-weight: 800;
+}
+
 /* ALERTS */
 .alert {
   border-radius: var(--radius-md);
