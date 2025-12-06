@@ -1,0 +1,125 @@
+You are an expert full-stack TypeScript developer and solution architect.
+
+I have a logistics web app called **Fortunix Logistics** (Dispatch booking platform for Lagos deliveries). I want you to upgrade the existing booking flow to match this new TO-BE process and system design.
+
+Assume the stack is:
+- Backend: Node.js / Express (TypeScript) with a database (e.g. PostgreSQL or similar ORM)
+- Frontend: React or similar SPA
+- There is already a basic booking feature and internal operations dashboard
+
+### GOAL
+
+Refactor and extend the booking flow so that it behaves like a modern delivery platform (similar to Gokada / Glovo / Uber-style dispatch), using this TO-BE process:
+
+1. Customer opens the booking page and sees:
+   - Booking form
+   - Live price estimate section
+   - Service options (standard/express, same-day, etc.)
+
+2. Customer enters:
+   - Pickup address
+   - Pickup contact name & phone
+   - Delivery address
+   - Delivery contact name & phone
+   - Package details (description, size/weight)
+   - Preferred pickup time window
+   - Service type (standard/express)
+   - Any delivery notes
+
+3. The frontend validates all required fields BEFORE submission and shows inline error messages. No request should be sent if required fields are missing or invalid.
+
+4. When the form is valid, the frontend calls a backend endpoint to:
+   - Calculate the price dynamically based on:
+     - Distance between pickup and delivery
+     - Service type (e.g. standard vs express)
+     - Package size/weight
+   - Return a price breakdown and ETA.
+
+5. The frontend shows the calculated price and summary, and the customer confirms to proceed with payment (for now, payment can be mocked or a placeholder function – just structure it so we can plug in a real provider later).
+
+6. After confirmation, the backend:
+   - Creates a booking record in the database with status = "PENDING_ASSIGNMENT"
+   - Stores all the booking details (addresses, contacts, package info, service type, price, timestamps)
+
+7. The system then auto-assigns the closest available driver:
+   - Either immediately after booking, or via a background job
+   - Use a simple matching rule for now (e.g. nearest driver by last known location, or just the next available driver in the database)
+   - If NO driver is available:
+     - Set status = "ON_HOLD"
+     - Expose this state to the internal dashboard and send a message to the customer telling them no driver is currently available, but we’re searching and will update them.
+   - If a driver IS available:
+     - Create a driver assignment record
+     - Set booking status = "DRIVER_ASSIGNED"
+
+8. A "Driver App" concept should exist in the code structure:
+   - Even if it’s just a simple web view or a separate route, create endpoints so a driver can:
+     - See assigned jobs
+     - Accept or reject a job
+     - Update job status: EN_ROUTE_PICKUP, COLLECTED, IN_TRANSIT, NEAR_DESTINATION, DELIVERED
+   - When the driver accepts the job, the booking status should update accordingly in the database.
+
+9. Notifications:
+   - I want a notification service layer that we can later hook up to SMS (e.g. Twilio) or email.
+   - For now, write a clean notification service that can:
+     - Send "Driver assigned"
+     - "Driver en route to pickup"
+     - "Package collected"
+     - "Package in transit"
+     - "Package arriving soon"
+     - "Package delivered"
+   - The service should be called at the right moments when booking/driver status changes.
+
+10. Real-time tracking:
+   - Design the API so that the driver can periodically update their GPS coordinates (even if we simulate this for now).
+   - Expose a "tracking link" endpoint (e.g. /track/:bookingId) that the customer can open to see:
+     - Current status
+     - Last known driver location (mocked coordinates are fine for now)
+     - ETA
+
+11. Delivery proof:
+   - When the driver marks a booking as DELIVERED:
+     - Allow upload or attachment of a proof object (e.g. photo URL, recipient name, optional signature field)
+     - Store this proof data with the booking.
+   - The customer-facing tracking page should show delivered status + basic proof (recipient name and timestamp, and photo URL if available).
+
+12. History:
+   - Customer should be able to see a list of past bookings with statuses.
+   - Drivers should be able to see their completed jobs.
+   - The internal dashboard should show all bookings with filters (by status, driver, date).
+
+### WHAT I WANT YOU TO DO
+
+1. Analyse the existing codebase and:
+   - Identify current booking models, controllers, and frontend components.
+   - Refactor them to fit the TO-BE flow.
+   - Add any missing database fields (e.g. status enum, driver assignment table, tracking fields, proof-of-delivery fields).
+
+2. Implement or update:
+   - Backend routes/endpoints for:
+     - Creating a booking
+     - Calculating price
+     - Assigning drivers
+     - Updating booking status
+     - Driver status updates (EN_ROUTE_PICKUP, COLLECTED, IN_TRANSIT, DELIVERED)
+     - Fetching tracking info for a booking
+     - Fetching booking history (for customer, driver, and admin)
+
+   - Frontend components/pages for:
+     - Booking form with validation
+     - Price calculation & confirmation step
+     - Basic tracking page for the customer
+     - Simple driver job list & status update UI (this can be very minimal but functional)
+
+3. Make sure:
+   - All TypeScript types are strict and clear.
+   - Validation is handled both on the frontend and backend.
+   - Status transitions follow a clear state machine (PENDING_ASSIGNMENT → DRIVER_ASSIGNED → EN_ROUTE_PICKUP → COLLECTED → IN_TRANSIT → NEAR_DESTINATION → DELIVERED).
+   - The code is structured cleanly so I can extend it later with real SMS, real maps API, and real payment.
+
+4. After implementing, summarise:
+   - All new endpoints
+   - Any new database tables or columns
+   - How the status flow works end-to-end
+   - How to test the flow locally (step-by-step).
+
+Start by proposing the updated data model (TypeScript interfaces / ORM models) and the status enum, then update the backend routes, then the frontend flows.
