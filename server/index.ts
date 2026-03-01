@@ -6,6 +6,7 @@ import fs from "fs";
 import cors from "cors";
 
 import { registerRoutes } from "./routes";
+import { storage } from "./storage";
 import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
@@ -89,6 +90,10 @@ app.use(
 // -------------------------------------------------------------
 
 (async () => {
+  // Wait for in-memory storage to finish seeding (bcrypt hashing) before accepting requests
+  await storage.waitForReady();
+  log("✅ Storage seeded and ready");
+
   // Register all API routes (auth, orders, riders, performance, activity, settings)
   const server = await registerRoutes(app);
 

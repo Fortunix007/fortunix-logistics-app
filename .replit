@@ -15,18 +15,6 @@ publicDir = "dist/public"
 localPort = 5000
 externalPort = 80
 
-[[ports]]
-localPort = 34041
-externalPort = 3000
-
-[[ports]]
-localPort = 36361
-externalPort = 3001
-
-[[ports]]
-localPort = 42511
-externalPort = 3002
-
 [env]
 PORT = "5000"
 

@@ -145,6 +145,7 @@ export class MemStorage implements IStorage {
   private activityLogs: Map<string, ActivityLog>;
   private settings: Settings;
   private orderCounter: number;
+  private seedReady: Promise<void>;
 
   constructor() {
     this.users = new Map();
@@ -169,8 +170,12 @@ export class MemStorage implements IStorage {
       extraLargePackageSurcharge: 2000,
     };
 
-    // Seed initial data
-    this.seedData();
+    // Seed initial data — store promise so callers can await completion
+    this.seedReady = this.seedData();
+  }
+
+  waitForReady(): Promise<void> {
+    return this.seedReady;
   }
 
   private async seedData() {
