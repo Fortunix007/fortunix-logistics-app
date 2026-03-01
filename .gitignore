@@ -1,6 +1,21 @@
-node_modules
-dist
+node_modules/
+dist/
+
+# Environment variables – never commit real secrets
+.env
+.env.local
+.env.production
+
 .DS_Store
 server/public
 vite.config.ts.*
 *.tar.gz
+
+# Editor
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*

@@ -1,0 +1,148 @@
+You are my senior full-stack engineer.
+
+Goal:
+Prepare this existing Replit project (DispatchFlow / fortunixlogistics.com) so that I can:
+1. Download it as a single ZIP.
+2. Open it in VS Code on my local machine.
+3. Run it easily with Node (development + production mode).
+4. Deploy it on an external platform (e.g. Vercel / Netlify for frontend and Railway / Render / generic Node server for backend) WITHOUT Replit.
+
+Please do NOT rewrite the entire app; instead:
+- Keep the current codebase and structure.
+- Only add or adjust what is necessary to make the project portable and production-ready outside Replit.
+
+---
+
+### STEP 1 – Detect and document the stack
+
+1. Inspect the current project and tell me clearly:
+   - Is this a pure frontend (React / Next.js) app, or full-stack (Node/Express + frontend)?
+   - Which package manager is currently used (npm or yarn)?
+   - What is the entry point for:
+     - dev server
+     - production server (if any)
+2. Create or update a root `README.md` that includes:
+   - Short description of the app (Fortunix Logistics / DispatchFlow admin + public site).
+   - Stack summary (framework, language, tooling).
+   - Node version you recommend using locally (based on `package.json` engines or what Replit uses).
+
+---
+
+### STEP 2 – Clean and stabilise package.json
+
+1. Open the root `package.json` and make sure it has, at minimum, these scripts (adapt names to the actual framework if needed):
+
+   - `"dev"` – runs the development server locally.
+   - `"build"` – creates a production build.
+   - `"start"` – starts the production build (e.g. `node server.js`, `next start`, `serve -s build`, etc.).
+
+2. If the app uses a separate client folder (e.g. `/client` or `/website`), adjust the root scripts so I can still run everything from the project root with:
+   - `npm install`
+   - `npm run dev`
+   - `npm run build`
+   - `npm start`
+
+3. Remove any Replit-specific scripts or config that are not needed locally, OR clearly mark them as Replit-only in comments.
+
+4. Make sure all runtime dependencies are listed under `"dependencies"` and only tooling under `"devDependencies"`.
+
+Show me the final `package.json` so I can copy it if needed.
+
+---
+
+### STEP 3 – Environment variables and configuration
+
+1. Identify all environment variables used in the project (e.g. DB connection strings, API URLs, JWT secrets, etc.).
+2. Create a `.env.example` file at the project root that includes:
+   - All required env variable names with placeholder values.
+   - Comments describing what each variable does and what format/value I should use.
+3. If any variables are currently hard-coded in the codebase but SHOULD be env vars, refactor them cleanly:
+   - Use `process.env.VARIABLE_NAME` (or the framework-equivalent, e.g. NEXT_PUBLIC_ for Next.js).
+   - Update the `.env.example` accordingly.
+
+Do NOT commit or show real secrets, only placeholders.
+
+---
+
+### STEP 4 – Make the project runnable locally (VS Code / terminal)
+
+Update the README so it contains a **Local Setup** section with exact commands similar to:
+
+1. Clone or extract the ZIP.
+2. Open folder in VS Code.
+3. Install dependencies:
+   - `npm install`
+4. Run in development mode:
+   - `npm run dev`
+   - Mention which URL to open in the browser (http://localhost:3000, etc.).
+5. Build for production:
+   - `npm run build`
+6. Start the production server locally:
+   - `npm start`
+
+Make sure these commands actually work in this Replit environment before documenting them (you can test by running them in the Replit shell).
+
+If there are separate frontend & backend servers, document:
+- How to start each one.
+- Which ports they run on.
+
+---
+
+### STEP 5 – Make it deployable outside Replit
+
+Add a **Deployment Guide** section to the README that explains (based on the actual stack):
+
+A) If this is a Next.js / React SPA:
+   - How to deploy to Vercel or Netlify:
+     - Which build command to use.
+     - Which output directory (e.g. `.next`, `out`, or `build`).
+     - Any required environment variables.
+   - If there is a Node/Express backend, explain that it should go to a separate host (Railway / Render / generic VPS), and:
+     - Which start command to use (`npm start`).
+     - Which port the backend expects (usually from `process.env.PORT`).
+     - How to set environment variables on the platform.
+
+B) If this is a plain Node/Express app:
+   - How to deploy it on a generic Node host:
+     - `npm install`
+     - `npm run build` (if relevant)
+     - `npm start`
+   - Clarify which port is used and that the host should expose that port.
+
+Use concrete examples with real commands, but keep the instructions generic enough that I can follow them on any host.
+
+---
+
+### STEP 6 – Prepare for ZIP export
+
+1. Make sure there are no unnecessary large files, build artefacts, or `.env` files in the project that would cause problems.
+2. Ensure that `.gitignore` ignores:
+   - `node_modules`
+   - `.env`
+   - build output directories (e.g. `.next`, `dist`, `build`) if appropriate.
+3. Confirm that once I:
+
+   - Download the Replit project as ZIP
+   - Extract it on my machine
+   - Run `npm install` and then `npm run dev`
+
+   everything should work exactly the same as it currently does in Replit.
+
+---
+
+### STEP 7 – Final output for me
+
+When you are done, respond with:
+
+1. A short summary of:
+   - Stack + framework detected.
+   - Exact commands I will run locally (dev and prod).
+2. The final `package.json` (or package.json files if there is a separate frontend directory).
+3. The content of the new/updated `README.md`.
+4. The content of `.env.example`.
+
+Do NOT give me general advice; give me **concrete, copy-pasteable commands and files** tailored to THIS project so that I can:
+- Download the Replit ZIP,
+- Open it in VS Code,
+- Run the app locally,
+- And deploy it outside Replit with no further changes.
